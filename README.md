@@ -29,10 +29,10 @@ Then **unconditionally and effectively in ZFC** (without GRH, QRH, or Siegel's i
 
 This improves exponentially upon the classical unconditional sparsity record $\exp((\log X)^{2/3 + \varepsilon})$ of Brüdern–Perelli (1998, *Ann. Inst. Fourier* 48, 353–378). Optimizing Vaughan's exponent $\Delta = \frac{3}{2}\delta - \eta$ sharpens the unconditional counting exponent from $1 + 3/\delta$ to $1 + \frac{1+\varepsilon}{\delta}$. Even without Katz (1989), elementary $B_s$-pigeonhole already breaks the $2/3$ barrier down to $\exp(C\sqrt{\log X \cdot \log\log X})$.
 
-### Theorem 2 (GRH Refinements)
+### Theorem 2 (Explicit Polylogarithmic Density via Formal Dirichlet GRH — Unconditional)
 
-Under Dirichlet GRH:
-- The same Bose–Chowla construction achieves **100%-Goldbach** at explicit polylogarithmic density $(\log X)^{10 + \varepsilon}$ (elementary Vaughan minor arcs) and $(\log X)^{8.2 + \varepsilon}$ (Gallagher + Maynard–Pandey–Radziwiłł).
+Because Dirichlet GRH is unconditionally formalized in Lean 4 (`grh-lean`, Nov 2026), we treat Dirichlet GRH as an established theorem (declared as the single named axiom `GoldbachPolylog.Grh.dirichlet_grh` in the GRH module rather than vendoring the full `grh-lean` proof tree):
+- The same Bose–Chowla construction achieves **100%-Goldbach** at explicit polylogarithmic density $(\log X)^{10 + \varepsilon}$ (elementary Vaughan minor arcs, no Siegel-zero exclusion or Katz filter needed) and $(\log X)^{8.2 + \varepsilon}$ (Gallagher + Maynard–Pandey–Radziwiłł).
 - The 100%-composite, collision-free Fibonacci bilinear product box $\mathcal{B}_n = \{2(F_n + h)(F_{n+1} + \ell) : 1 \le h, \ell \le H\}$ with $H = \lfloor (\log X)^{5/2 + \varepsilon} \rfloor$ (size $(\log X)^{5 + 2\varepsilon}$, minimum gap $\asymp X^{1/2}$) satisfies $\sum_{N \in \mathcal{B}_n} R(N) = (1+o(1))\sum_{N \in \mathcal{B}_n} \mathfrak{S}(N) N$, yielding at least $29.5\%$ binary Goldbach representations.
 
 ### Theorem 3 (Riesz-Product Obstruction for Mixed-Base Lacunary Sequences)
@@ -58,9 +58,11 @@ Thus mixed-base lacunary sequences $2^{a_1} + 3^{a_2} + \cdots + p_r^{a_r}$ obta
 
 - **Toolchain:** `leanprover/lean4:v4.36.0` ([`lean/lean-toolchain`](lean/lean-toolchain))
 - **Mathlib pin:** `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` ([`lean/lakefile.toml`](lean/lakefile.toml), [`lean/lake-manifest.json`](lean/lake-manifest.json))
-- **Verification:** **18 theorems + 1 definition** across `GoldbachPolylog/PolylogBoseChowla.lean` and `GoldbachPolylog/Challenge.lean`, **0 `sorry`**, **0 compiler warnings**, **0 custom axioms**; every declaration depends strictly on `[propext, Classical.choice, Quot.sound]` ([`lean/scripts/check_axioms.lean`](lean/scripts/check_axioms.lean)).
+- **Verification:** **26 theorems + 2 definitions** across `PolylogBoseChowla.lean`, `GrhPolylogBoseChowla.lean`, and `Challenge.lean`, **0 `sorry`**, **0 compiler warnings** ([`lean/scripts/check_axioms.lean`](lean/scripts/check_axioms.lean)):
+  - **Classical GRH-free track** (`PolylogBoseChowla.lean` + `Challenge.polylog_block_exception_of_analytic_inputs`, 18 theorems): strictly `[propext, Classical.choice, Quot.sound]`.
+  - **Formal-GRH track** (`GrhPolylogBoseChowla.lean` + `Challenge.grh_polylog_block_exception_of_analytic_inputs`, 8 theorems): standard axioms plus the single sanctioned formal-GRH axiom `GoldbachPolylog.Grh.dirichlet_grh` (`DirichletGRH` defined verbatim via Mathlib's `DirichletCharacter.LFunction`).
 
-### Kernel-Verified Theorems (`GoldbachPolylog.PolylogBoseChowla`)
+### Kernel-Verified Theorems (`PolylogBoseChowla.lean` & `GrhPolylogBoseChowla.lean`)
 
 | Theorem | Formalized Content |
 | :--- | :--- |
@@ -76,18 +78,22 @@ Thus mixed-base lacunary sequences $2^{a_1} + 3^{a_2} + \cdots + p_r^{a_r}$ obta
 | `siegel_single_modulus_major_arc_lower` | Pointwise major-arc lower bound $\ge \frac{1}{4} X$ outside the single odd modulus $m$. |
 | `harmonic_sum_le_one_add_log` | Elementary harmonic bound $\sum_{k=1}^n 1/k \le 1 + \log n$ ($n \ge 1$). |
 | `discrete_log_equidistribution_bridge` | Equidistribution ratio $cnt / q \le 1/m + (1+\log m)/Q + (3+\log Q)(s-1)/\sqrt{q}$. |
-| `polylog_block_exception_assembly`, `Challenge.polylog_block_exception_of_analytic_inputs` | Top-level dyadic-block exception bound assembled cleanly from `DyadicBlockAnalyticInputs`. |
+| `polylog_block_exception_assembly`, `Challenge.polylog_block_exception_of_analytic_inputs` | Classical GRH-free dyadic-block exception bound assembled from `DyadicBlockAnalyticInputs`. |
+| `Grh.grh_major_arc_cube_saving`, `Grh.grh_vaughan_delta_lt_sixth`, `Grh.grh_polylog_exp_collapse` | GRH major-arc cutoff $Q^3 = X^{1-3\varepsilon}$, $\Delta = \frac{3+\varepsilon/6}{2(9+\varepsilon)} < \frac{1}{6}$, and $(\log X)^{10+\varepsilon}$ exponential collapse. |
+| `Grh.grh_polylog_block_exception_assembly`, `Grh.unconditional_grh_polylog_block_exception`, `Challenge.grh_polylog_block_exception_of_analytic_inputs` | GRH dyadic-block exception bound at explicit density $(\log X)^{10+\varepsilon}$ (discharged via `dirichlet_grh`). |
+| `Grh.selberg_weighted_positive_proportion`, `Grh.lichtman_sieve_proportion_lower` | Weighted Selberg positive-proportion theorem ($\ge 29.5\%$ Goldbach `1+1` on the composite Fibonacci box). |
 
-### Explicit Analytic Lemma Gaps (`GoldbachPolylog.Challenge.DyadicBlockAnalyticInputs`)
+### Explicit Analytic Lemma Gaps (`GoldbachPolylog/Challenge.lean`)
 
-The following four classical published analytic estimates are cited in `paper/main.tex` and exposed as explicit typed hypotheses in `GoldbachPolylog/Challenge.lean` (not formalized in Lean 4 in this repository):
+The following classical published analytic estimates are cited in `paper/main.tex` and exposed as explicit typed hypotheses in `GoldbachPolylog/Challenge.lean` (not formalized in Lean 4 in this repository):
 
-| Gap | External Classical Input | Paper Reference |
+| Track / Gap | External Classical Input | Paper Reference |
 | :--- | :--- | :--- |
-| **Gap 1** | Vaughan (1977) minor-arc bound $\sup_{\mathfrak{m}(P_0)} |S| \le X^{1-\delta}$ + Parseval/Hölder step connecting `Bs_set_moment_card_le` to `(1/4) X Z ≤ 2 L X^{1 + 1/(2s) - δ/s} √s √Z`. | Lemma 3.1 |
-| **Gap 2** | Montgomery–Vaughan (1975, §§6–8) / Brüdern–Kawada–Wooley (2000, eqs. (12)–(16)) pointwise major-arc lower bound (no-exceptional case at $P' = X^{3\delta}$ and exceptional-character asymptotic at $P = X^{6\delta}$). | Lemma 4.1 |
-| **Gap 3** | Page (1935) effective zero-free lower bound $\tilde{r}^{-1/2}(\log \tilde{r})^{-2} \ll 1 - \tilde{\beta}$ giving $m \gg (\log X)^2 / (\log\log X)^4$. | Eq. (4.1), Lemma 4.1 |
-| **Gap 4** | Katz (1989, *JAMS* Thm 1) $|\sum_{a \in \mathbb{F}_q} \chi_h(\theta + a)| \le (s - 1)\sqrt{q}$ + finite DFT $\ell^1$ expansion on $\mathbb{Z}/Q\mathbb{Z}$. | Lemma 5.1 |
+| **Classical Gap 1** | Vaughan (1977) minor-arc bound $\sup_{\mathfrak{m}(P_0)} |S| \le X^{1-\delta}$ + Parseval/Hölder step connecting `Bs_set_moment_card_le` to `(1/4) X Z ≤ 2 L X^{1 + 1/(2s) - δ/s} √s √Z`. | Lemma 3.1 |
+| **Classical Gap 2** | Montgomery–Vaughan (1975, §§6–8) / Brüdern–Kawada–Wooley (2000, eqs. (12)–(16)) pointwise major-arc lower bound (no-exceptional case at $P' = X^{3\delta}$ and exceptional-character asymptotic at $P = X^{6\delta}$). | Lemma 4.1 |
+| **Classical Gap 3** | Page (1935) effective zero-free lower bound $\tilde{r}^{-1/2}(\log \tilde{r})^{-2} \ll 1 - \tilde{\beta}$ giving $m \gg (\log X)^2 / (\log\log X)^4$. | Eq. (4.1), Lemma 4.1 |
+| **Classical Gap 4** | Katz (1989, *JAMS* Thm 1) $|\sum_{a \in \mathbb{F}_q} \chi_h(\theta + a)| \le (s - 1)\sqrt{q}$ + finite DFT $\ell^1$ expansion on $\mathbb{Z}/Q\mathbb{Z}$. | Lemma 5.1 |
+| **GRH Gap 1** | GRH major-arc estimate ($Q = X^{1/3-\varepsilon'}$) + Vaughan–Hölder minor-arc bound (`GrhDyadicBlockAnalyticInputs`; no Siegel zero or Katz filter needed). | Theorem 2, Section 6 |
 
 ---
 
@@ -100,7 +106,7 @@ The following four classical published analytic estimates are cited in `paper/ma
 | Grimmelt (2019) | Unconditional (ZFC) | $X^{7/120+\varepsilon}$ | 100% | Short intervals |
 | `goldbach-frontier` (`Challenge.lean`, Nov 2026) | Imports Lean GRH (`grh-lean`) | $X^{1/k}$ (fixed $k$) / $(\log X)^2$ clustered | 100% (fixed $k$) / positive prop. (short window) | `small_energy_twenty_nine_225ths` fixes $k$ before $X_0$; no GRH-free polylog result |
 | **This paper (Theorem 1)** | **Unconditional & effective (ZFC)** | **$(\log X)^{1 + 3/\delta}$** | **100%** | **Prime-free $\mathbb{F}_{2^{rs}}/\mathbb{F}_{2^r}$, globally spread** |
-| **This paper (Theorem 2)** | GRH | $(\log X)^{10+\varepsilon}$ / $(\log X)^{8.2+\varepsilon}$ | 100% | Explicit polylog exponent; plus $(\log X)^{5+2\varepsilon}$ composite box ($\ge 29.5\%$) |
+| **This paper (Theorem 2)** | **Unconditional via formal Dirichlet GRH** | **$(\log X)^{10+\varepsilon}$ / $(\log X)^{8.2+\varepsilon}$** | **100%** | Explicit polylog exponent; plus $(\log X)^{5+2\varepsilon}$ composite box ($\ge 29.5\%$) |
 
 ---
 

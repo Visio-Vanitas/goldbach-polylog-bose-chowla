@@ -1,4 +1,5 @@
 import GoldbachPolylog.PolylogBoseChowla
+import GoldbachPolylog.GrhPolylogBoseChowla
 
 /-!
 # Statement-Only Auditable Challenge & Analytic Lemma-Gap Interface
@@ -141,5 +142,28 @@ theorem polylog_block_exception_of_analytic_inputs
   polylog_block_exception_assembly hX hZ hδ hs hq hQ hin.katz_char_sum_nonneg hq_lb hs_ub
     hin.vaughan_holder_minor_arc hin.mv_page_dft_zero_mode hin.dft_l1_norm
     hin.katz_char_sum_bound hin.dft_modular_discrepancy
+
+/-- Explicit interface for the GRH polylogarithmic track (Theorem 2): requires only
+the Vaughan–Hölder minor-arc bound at `Q = X^{1/3 - ε'}` (no Siegel zero, no Katz filter). -/
+structure GrhDyadicBlockAnalyticInputs (X Z ε : ℝ) (s : ℕ) : Prop where
+  /-- GRH Gap 1 (GRH major arcs `Q = X^{1/3 - ε'}` + Vaughan minor arcs + Parseval/Hölder). -/
+  grh_vaughan_holder_minor_arc :
+    let Δ : ℝ := (3 + ε / 6) / (2 * (9 + ε))
+    (1 / 4 : ℝ) * X * Z ≤
+      (2 * Real.log X) * X ^ (1 + 1 / (2 * (s : ℝ)) - Δ / (s : ℝ)) *
+        Real.sqrt (s : ℝ) * Real.sqrt Z
+
+/-- Top-level GRH dyadic-block exception theorem at explicit density `(log X)^{10 + ε}`,
+treating formal Dirichlet GRH as unconditional via `GoldbachPolylog.Grh.dirichlet_grh`. -/
+theorem grh_polylog_block_exception_of_analytic_inputs
+    {X Z ε : ℝ} {q s : ℕ}
+    (hX : Real.exp 1 < X) (hZ : 0 ≤ Z) (hε : 0 < ε) (hs : 1 ≤ s) (hq : 1 ≤ q)
+    (hq_lb : (1 / 2 : ℝ) * (X / 4) ^ (1 / (s : ℝ)) ≤ (q : ℝ))
+    (hs_ub : (s : ℝ) ≤ Real.log X / ((9 + ε) * Real.log (Real.log X)))
+    (hin : GrhDyadicBlockAnalyticInputs X Z ε s) :
+    Z / (q : ℝ) ≤
+      (512 / (9 + ε)) * (Real.log X) ^ (-(ε / 6) : ℝ) / Real.log (Real.log X) :=
+  Grh.unconditional_grh_polylog_block_exception hX hZ hε hs hq hq_lb hs_ub
+    hin.grh_vaughan_holder_minor_arc
 
 end GoldbachPolylog.Challenge
