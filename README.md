@@ -16,7 +16,7 @@ Let $\delta > 0$ be an effective absolute Montgomery–Vaughan constant ($6\delt
 
 - $s_k := \lfloor \frac{\delta k \log 2}{3 \log(k \log 2)} \rfloor \ge 2$,
 - $r_k := \lfloor \frac{k - 2}{s_k} \rfloor$ and $q_k := 2^{r_k}$ (prime-free characteristic-$2$ construction; alternatively $q_k = p_k$, the largest prime $\le (X/4)^{1/s_k}$), with $Q_k := q_k^{s_k} - 1 < X/4$,
-- $\mathbb{F}_{q_k^{s_k}} / \mathbb{F}_{q_k}$ defined by the lexicographically first monic primitive polynomial $f_k(T) \in \mathbb{F}_{q_k}[T]$ of degree $s_k$, with root $\theta_k = g_k = T \bmod f_k$,
+- $\mathbb{F}_{q_k^{s_k}} / \mathbb{F}_{q_k}$ defined by the lexicographically first monic primitive polynomial $f_k(T) \in \mathbb{F}_{q_k}[T]$ of degree $s_k$ (in the prime-free case $q_k = 2^{r_k}$, $\mathbb{F}_{2^{r_k}} := \mathbb{F}_2[u]/(g_0(u))$ is first endowed with the canonical lexicographic order on $\{0,1\}^{r_k}$ via the lexicographically first monic irreducible polynomial $g_0 \in \mathbb{F}_2[u]$ of degree $r_k$), with root $\theta_k = g_k = T \bmod f_k$,
 - $d_a \in \{1, \dots, Q_k\}$ the discrete logarithm $g_k^{d_a} = \theta_k + a$ for each $a \in \mathbb{F}_{q_k}$,
 - $\mathcal{E}_k := \{ 2^{k-1} + 2 d_a : a \in \mathbb{F}_{q_k} \} \subset (2^{k-1}, 2^k) \cap 2\mathbb{N}$, and $\mathcal{E} := \bigcup_{k \ge k_0} \mathcal{E}_k$.
 
@@ -29,11 +29,11 @@ Then **unconditionally and effectively in ZFC** (without GRH, QRH, or Siegel's i
 
 This improves exponentially upon the classical unconditional sparsity record $\exp((\log X)^{2/3 + \varepsilon})$ of Brüdern–Perelli (1998, *Ann. Inst. Fourier* 48, 353–378). Optimizing Vaughan's exponent $\Delta = \frac{3}{2}\delta - \eta$ sharpens the unconditional counting exponent from $1 + 3/\delta$ to $1 + \frac{1+\varepsilon}{\delta}$. Even without Katz (1989), elementary $B_s$-pigeonhole already breaks the $2/3$ barrier down to $\exp(C\sqrt{\log X \cdot \log\log X})$.
 
-### Theorem 2 (Explicit Polylogarithmic Density via Formal Dirichlet GRH — Unconditional)
+### Theorem 2 (Explicit Polylogarithmic Density and Composite Box — Conditional on Dirichlet GRH, Formally Verified in `grh-lean`)
 
-Because Dirichlet GRH is unconditionally formalized in Lean 4 (`grh-lean`, Nov 2026), we treat Dirichlet GRH as an established theorem (declared as the single named axiom `GoldbachPolylog.Grh.dirichlet_grh` in the GRH module rather than vendoring the full `grh-lean` proof tree):
+Conditional on Dirichlet GRH (formally verified in Lean 4 by `grh-lean`, Nov 2026; declared in this standalone package as the single named axiom `GoldbachPolylog.Grh.dirichlet_grh` rather than vendoring the full `grh-lean` proof tree):
 - The same Bose–Chowla construction achieves **100%-Goldbach** at explicit polylogarithmic density $(\log X)^{10 + \varepsilon}$ (elementary Vaughan minor arcs, no Siegel-zero exclusion or Katz filter needed) and $(\log X)^{8.2 + \varepsilon}$ (Gallagher + Maynard–Pandey–Radziwiłł).
-- The 100%-composite, collision-free Fibonacci bilinear product box $\mathcal{B}_n = \{2(F_n + h)(F_{n+1} + \ell) : 1 \le h, \ell \le H\}$ with $H = \lfloor (\log X)^{5/2 + \varepsilon} \rfloor$ (size $(\log X)^{5 + 2\varepsilon}$, minimum gap $\asymp X^{1/2}$) satisfies $\sum_{N \in \mathcal{B}_n} R(N) = (1+o(1))\sum_{N \in \mathcal{B}_n} \mathfrak{S}(N) N$, yielding at least $29.5\%$ binary Goldbach representations.
+- The 100%-composite, collision-free Fibonacci bilinear product box $\mathcal{B}_n = \{2(F_n + h)(F_{n+1} + \ell) : 1 \le h, \ell \le H\}$ with $H = \lfloor (\log X)^{5/2 + \varepsilon} \rfloor$ (size $(\log X)^{5 + 2\varepsilon}$, exact minimum gap $\asymp X^{1/2}/H$ via d'Ocagne's identity) satisfies $\sum_{N \in \mathcal{B}_n} R(N) = (1+o(1))\sum_{N \in \mathcal{B}_n} \mathfrak{S}(N) N$, yielding at least $29.5\%$ binary Goldbach representations.
 
 ### Theorem 3 (Riesz-Product Obstruction for Mixed-Base Lacunary Sequences)
 
@@ -80,7 +80,7 @@ Thus mixed-base lacunary sequences $2^{a_1} + 3^{a_2} + \cdots + p_r^{a_r}$ obta
 | `discrete_log_equidistribution_bridge` | Equidistribution ratio $cnt / q \le 1/m + (1+\log m)/Q + (3+\log Q)(s-1)/\sqrt{q}$. |
 | `polylog_block_exception_assembly`, `Challenge.polylog_block_exception_of_analytic_inputs` | Classical GRH-free dyadic-block exception bound assembled from `DyadicBlockAnalyticInputs`. |
 | `Grh.grh_major_arc_cube_saving`, `Grh.grh_vaughan_delta_lt_sixth`, `Grh.grh_polylog_exp_collapse` | GRH major-arc cutoff $Q^3 = X^{1-3\varepsilon}$, $\Delta = \frac{3+\varepsilon/6}{2(9+\varepsilon)} < \frac{1}{6}$, and $(\log X)^{10+\varepsilon}$ exponential collapse. |
-| `Grh.grh_polylog_block_exception_assembly`, `Grh.unconditional_grh_polylog_block_exception`, `Challenge.grh_polylog_block_exception_of_analytic_inputs` | GRH dyadic-block exception bound at explicit density $(\log X)^{10+\varepsilon}$ (discharged via `dirichlet_grh`). |
+| `Grh.grh_polylog_block_exception_assembly`, `Grh.polylog_block_exception_of_dirichlet_grh_axiom`, `Challenge.grh_polylog_block_exception_of_analytic_inputs` | GRH dyadic-block exception bound at explicit density $(\log X)^{10+\varepsilon}$ (conditional on `dirichlet_grh`, standing in for `grh-lean`). |
 | `Grh.selberg_weighted_positive_proportion`, `Grh.lichtman_sieve_proportion_lower` | Weighted Selberg positive-proportion theorem ($\ge 29.5\%$ Goldbach `1+1` on the composite Fibonacci box). |
 
 ### Explicit Analytic Lemma Gaps (`GoldbachPolylog/Challenge.lean`)
@@ -106,7 +106,7 @@ The following classical published analytic estimates are cited in `paper/main.te
 | Grimmelt (2019) | Unconditional (ZFC) | $X^{7/120+\varepsilon}$ | 100% | Short intervals |
 | `goldbach-frontier` (`Challenge.lean`, Nov 2026) | Imports Lean GRH (`grh-lean`) | $X^{1/k}$ (fixed $k$) / $(\log X)^2$ clustered | 100% (fixed $k$) / positive prop. (short window) | `small_energy_twenty_nine_225ths` fixes $k$ before $X_0$; no GRH-free polylog result |
 | **This paper (Theorem 1)** | **Unconditional & effective (ZFC)** | **$(\log X)^{1 + 3/\delta}$** | **100%** | **Prime-free $\mathbb{F}_{2^{rs}}/\mathbb{F}_{2^r}$, globally spread** |
-| **This paper (Theorem 2)** | **Unconditional via formal Dirichlet GRH** | **$(\log X)^{10+\varepsilon}$ / $(\log X)^{8.2+\varepsilon}$** | **100%** | Explicit polylog exponent; plus $(\log X)^{5+2\varepsilon}$ composite box ($\ge 29.5\%$) |
+| **This paper (Theorem 2)** | **Conditional on Dirichlet GRH (formally verified in `grh-lean`)** | **$(\log X)^{10+\varepsilon}$ / $(\log X)^{8.2+\varepsilon}$** | **100%** | Explicit polylog exponent; plus $(\log X)^{5+2\varepsilon}$ composite box (gap $\asymp X^{1/2}/H$, $\ge 29.5\%$) |
 
 ---
 

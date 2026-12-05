@@ -7,6 +7,6 @@ import GoldbachPolylog.Challenge
 
 Re-exports:
 - `GoldbachPolylog.PolylogBoseChowla`: classical GRH-free Bose–Chowla polylogarithmic reduction.
-- `GoldbachPolylog.GrhPolylogBoseChowla`: GRH polylogarithmic `(log X)^{10+ε}` and composite box theorems (unconditional via formal Dirichlet GRH).
+- `GoldbachPolylog.GrhPolylogBoseChowla`: GRH polylogarithmic `(log X)^{10+ε}` and composite box theorems (conditional on Dirichlet GRH, formally verified in `grh-lean`).
 - `GoldbachPolylog.Challenge`: statement-only challenge and explicit analytic lemma-gap interfaces.
 -/

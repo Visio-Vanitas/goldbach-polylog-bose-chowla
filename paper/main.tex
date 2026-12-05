@@ -63,7 +63,7 @@ We construct an explicit, deterministic, prime-free sequence $\cE \subset 2\N$ o
 \]
 This improves exponentially upon the classical unconditional sparsity barrier $\exp((\log X)^{2/3+\eps})$ of Br\"udern and Perelli (1998), without assuming GRH, QRH, or Siegel's ineffective theorem. The construction encodes discrete logarithms of translates $\theta_k + a$ inside finite-field extensions $\F_{q_k^{s_k}} / \F_{q_k}$ of growing degree $s_k \asymp \frac{\log X}{\log\log X}$ (taking $q_k = 2^{r_k}$ so that no primes appear in the definition of $\cE$, or $q_k = p_k$ prime). Exact Bose--Chowla $B_{s_k}$-set structure bounds the $2s_k$-th moment by $s_k! \, Z^{s_k}$ with no Vinogradov-constant blowup; a Landau--Page $P$-switch ($P' = X^{3\delta}$ vs.\ $P = X^{6\delta}$) inside Montgomery--Vaughan's pointwise major-arc formula eliminates the $\gcd(N, \tilde{r})$ term automatically and isolates any possible Siegel-zero obstruction to divisibility by a single odd modulus $m \gg (\log X)^2/(\log\log X)^4$; and Katz's character-sum bound (1989) combined with an exact discrete Fourier $\ell^1$ estimate proves modular equidistribution of Bose--Chowla discrete logarithms modulo $m$.
 
-Using the formally verified Lean~4 proof of Dirichlet GRH (\texttt{grh-lean}, November 2026), the same Bose--Chowla construction is likewise unconditional and sharpens the explicit polylogarithmic density to $(\log X)^{10+\eps}$ (elementary Vaughan minor arcs) and $(\log X)^{8.2+\eps}$ (Gallagher and Maynard--Pandey--Radziwi\l\l), complemented by a $100\%$-composite Fibonacci bilinear box of block size $(\log X)^{5+2\eps}$ with positive Goldbach proportion $\ge 29.5\%$. Finally, we prove a short elementary Riesz-product obstruction showing why mixed-base lacunary sequences $2^{a_1} + 3^{a_2} + \cdots + p_r^{a_r}$ suffer $\Omega(\lvert\cE\rvert)$ minor-arc spikes even outside power-saving wide major arcs. The algebraic, combinatorial, exponent-reduction, $P$-switch, Siegel-filter, GRH-collapse, and Katz-equidistribution core is formalized in Lean~4 (\texttt{v4.36.0}) with zero \texttt{sorry}, declaring Dirichlet GRH as a single named axiom in the GRH module and leaving all remaining classical analytic inputs as explicit typed interfaces in \texttt{GoldbachPolylog/Challenge.lean}.
+Conditional on Dirichlet GRH (formally verified in Lean~4 by \texttt{grh-lean}, November 2026), the same Bose--Chowla construction sharpens the explicit polylogarithmic density to $(\log X)^{10+\eps}$ (elementary Vaughan minor arcs) and $(\log X)^{8.2+\eps}$ (Gallagher and Maynard--Pandey--Radziwi\l\l), complemented by a $100\%$-composite Fibonacci bilinear box of block size $(\log X)^{5+2\eps}$ and minimum gap $\asymp X^{1/2}/H$ with positive Goldbach proportion $\ge 29.5\%$. Finally, we prove a short elementary Riesz-product obstruction showing why mixed-base lacunary sequences $2^{a_1} + 3^{a_2} + \cdots + p_r^{a_r}$ suffer $\Omega(\lvert\cE\rvert)$ minor-arc spikes even outside power-saving wide major arcs. The algebraic, combinatorial, exponent-reduction, $P$-switch, Siegel-filter, GRH-collapse, and Katz-equidistribution core is formalized in Lean~4 (\texttt{v4.36.0}) with zero \texttt{sorry}, declaring Dirichlet GRH as a single named axiom in the GRH module and leaving all remaining classical analytic inputs as explicit typed interfaces in \texttt{GoldbachPolylog/Challenge.lean}.
 \end{abstract}
 
 \maketitle
@@ -94,7 +94,7 @@ Let $\delta > 0$ be an effective absolute constant sufficiently small for Montgo
     \frac{1}{2}\left(\frac{X}{4}\right)^{1/s_k} < q_k \le \left(\frac{X}{4}\right)^{1/s_k},
     \qquad Q_k := q_k^{s_k} - 1 < \frac{X}{4} = 2^{k-2};
   \]
-  \item let $\F_{q_k^{s_k}} / \F_{q_k}$ be the degree-$s_k$ extension defined by the lexicographically first monic primitive polynomial $f_k(T) \in \F_{q_k}[T]$ of degree $s_k$, with root $\theta_k = T \bmod f_k$ (which is simultaneously a generator $g_k = \theta_k$ of $\F_{q_k^{s_k}}^\times$ of order $Q_k$ and an extension generator $\F_{q_k}[\theta_k] = \F_{q_k^{s_k}}$);
+  \item to fix a canonical total order on $\F_{q_k}$ in the prime-free case $q_k = 2^{r_k}$, realize $\F_{2^{r_k}} := \F_2[u]/(g_0(u))$ via the lexicographically first monic irreducible polynomial $g_0 \in \F_2[u]$ of degree $r_k$ (ordered on $\F_2 = \{0 < 1\}$ by coefficient vectors), endowing $\F_{2^{r_k}}$ with the induced lexicographic order on $\{0, 1\}^{r_k}$ (and in the prime-field case $q_k = p_k$, use the standard order $0 < 1 < \cdots < p_k - 1$). Then let $\F_{q_k^{s_k}} / \F_{q_k}$ be the degree-$s_k$ extension defined by the lexicographically first monic primitive polynomial $f_k(T) \in \F_{q_k}[T]$ of degree $s_k$, with root $\theta_k = T \bmod f_k$ (which is simultaneously a generator $g_k = \theta_k$ of $\F_{q_k^{s_k}}^\times$ of order $Q_k$ and an extension generator $\F_{q_k}[\theta_k] = \F_{q_k^{s_k}}$);
   \item for each $a \in \F_{q_k}$, since $s_k \ge 2$ we have $\theta_k + a \neq 0$, so there is a unique discrete logarithm $d_a \in \{1, \dots, Q_k\}$ with $g_k^{d_a} = \theta_k + a$;
   \item set the dyadic block and global explicit sequence
   \[
@@ -127,15 +127,15 @@ Let $\cE = \bigcup_{k \ge k_0} \cE_k$ be the explicit deterministic sequence con
 Using Vaughan's full saving $\Delta = \frac{3}{2}\delta - \eta$ at $P_0 = X^{3\delta}$ and choosing $s_k = \lfloor \frac{(3\delta - 2\eta) \log X}{(3+\eps)\log\log X} \rfloor$ sharpens the unconditional counting exponent in Theorem~\ref{thm:main} from $1 + 3/\delta$ to $1 + \frac{1+\eps}{\delta}$ (still strictly polylogarithmic and effective). Moreover, even without Katz~\cite{Katz1989}, an elementary $B_s$-pigeonhole bound $\#\{N \in \cE_k : m \mid N\} \le 8 s_k q_k m^{-1/s_k}$ already breaks Br\"udern--Perelli's $2/3$ exponent unconditionally and effectively down to $\exp(C\sqrt{\log X \cdot \log\log X})$.
 \end{remark}
 
-\begin{theorem}[Explicit Polylogarithmic Density and Composite Box via Formal Dirichlet GRH]\label{thm:grh}
-Using Dirichlet GRH (unconditionally formalized in Lean~4 by \texttt{grh-lean}, November 2026):
+\begin{theorem}[Explicit Polylogarithmic Density and Composite Box, Conditional on Dirichlet GRH]\label{thm:grh}
+Conditional on Dirichlet GRH (formally verified in Lean~4 by \texttt{grh-lean}, November 2026):
 \begin{enumerate}[label=(\arabic*)]
   \item For every fixed $\eps > 0$, choosing $s_k = \lfloor \frac{\log X}{(9+\eps)\log\log X} \rfloor$ in the same Bose--Chowla construction yields an explicit $100\%$-Goldbach sequence of global counting function $(\log X)^{10+\eps}$ using elementary Vaughan minor arcs ($Q = X^{1/3-\eps'}$), and $(\log X)^{8.2+\eps}$ when combined with Gallagher's lemma and Maynard--Pandey--Radziwi\l\l{} minor-arc bounds.
-  \item Let $F_n$ be the $n$-th Fibonacci number with $F_n F_{n+1} \asymp X$, and let $H = \lfloor (\log X)^{5/2 + \eps} \rfloor$. The $100\%$-composite, collision-free bilinear box
+  \item Let $F_n$ be the $n$-th Fibonacci number with $X := 2 F_n F_{n+1}$, and let $H = \lfloor (\log X)^{5/2 + \eps} \rfloor$. The $100\%$-composite, collision-free bilinear box
   \[
     \mathcal{B}_n := \{ 2(F_n + h)(F_{n+1} + \ell) : 1 \le h, \ell \le H \}
   \]
-  (of size $H^2 \asymp (\log X)^{5+2\eps}$ and minimum gap $\asymp X^{1/2}$) satisfies $\sum_{N \in \mathcal{B}_n} R(N) = (1+o(1))\sum_{N \in \mathcal{B}_n} \fS(N) N$, whence at least $(1/C_{\mathrm{sieve}} - o(1)) \ge 29.5\%$ of $\mathcal{B}_n$ are binary Goldbach sums.
+  (of size $H^2 \asymp (\log X)^{5+2\eps}$ and exact minimum gap $\min_{N_1 \neq N_2 \in \mathcal{B}_n} \lvert N_1 - N_2 \rvert \asymp X^{1/2}/H$) satisfies $\sum_{N \in \mathcal{B}_n} R(N) = (1+o(1))\sum_{N \in \mathcal{B}_n} \fS(N) N$, whence at least $(1/C_{\mathrm{sieve}} - o(1)) \ge 29.5\%$ of $\mathcal{B}_n$ are binary Goldbach sums.
 \end{enumerate}
 \end{theorem}
 
@@ -357,10 +357,95 @@ For~(2), apply Lemma~\ref{lem:pswitch} to each dyadic block $\cE_k \subset (2^{k
 Since $\delta < 1/15$, we have $\frac{3}{2\delta} > 22.5$, so the Katz term is $\ll L^{-20}$. Hence every block $\cE_k$ has exception fraction $\ll (\log k)^4 / k^2$. Summing $q_k (\log k)^4 / k^2 \asymp k^{3/\delta - 2}(\log k)^4$ over $k_0 \le k \le K$ (and noting that exceptions in $\cE_K \cap (2^{K-1}, X]$ are bounded by all exceptions in $\cE_K$) yields total exceptions $\ll K^{3/\delta - 1}(\log K)^4$, and dividing by $\lvert \cE \cap [1, X] \rvert \asymp K^{1 + 3/\delta}$ gives $\ll (\log\log X)^4 / (\log X)^2 \to 0$.
 \end{proof}
 
-\begin{proof}[Proof Sketch of Theorem~\ref{thm:grh}]
-Under GRH there is no exceptional zero, so Lemma~\ref{lem:pswitch} holds with $m = 0$ on major arcs $\fM(Q)$ with $Q = X^{1/3 - \eps'}$ (since $\int_{\fM(Q)} \lvert S_{\mathrm{err}} \rvert^2 \ll Q^3 (\log X)^4 = o(X)$ pointwise for every $N$). Vaughan's bound on $\fm(Q)$ gives $\sup_{\fm(Q)} \lvert S \rvert \ll X^{5/6 + \eps'/2}(\log X)^4$, i.e.\ $\Delta = \frac{1}{6} - \eps'$. Plugging $\Delta$ into Lemma~\ref{lem:holder} gives $Z/q_k \ll s L^2 \exp(-\frac{(1/3-2\eps')L}{s})$, which vanishes for $s_k = \lfloor \frac{L}{(9+\eps)\log L} \rfloor$, giving $q_k \asymp L^{9+\eps}$ and global density $\sum_{k \le K} q_k \asymp (\log X)^{10+\eps}$ (and $(\log X)^{8.2+\eps}$ with Gallagher + MPR).
+\begin{proof}[Proof of Theorem~\ref{thm:grh}]
+\textbf{Part (1) (Explicit $(\log X)^{10+\eps}$ polylogarithmic sequence).}
+Fix $\eps > 0$ and set $\Delta := \frac{3 + \eps/6}{2(9+\eps)} < \frac{1}{6}$, so that we may choose $\eps' > 0$ with $\Delta < \frac{1}{6} - \frac{\eps'}{2}$. Define the major arcs $\fM(Q)$ with $Q := X^{1/3 - \eps'}$ as the union of intervals $\lvert q\alpha - a \rvert \le X^{-2/3 - \eps'}$ ($1 \le q \le Q$, $(a,q)=1$), and set $\fm(Q) := [0,1] \setminus \fM(Q)$. On $\fM(Q)$, write $S(a/q + \beta) = S_{\mathrm{maj}}(a/q + \beta) + S_{\mathrm{err}}(a/q + \beta)$ with $S_{\mathrm{maj}}(a/q + \beta) := \frac{\mu(q)}{\varphi(q)} V(\beta)$ ($V(\beta) = \sum_{n \le X} e(n\beta)$). By the standard explicit-formula bound under Dirichlet GRH,
+\[
+  \lvert S_{\mathrm{err}}(a/q + \beta) \rvert \ll \sqrt{q X (1 + X\lvert \beta \rvert)}\, (\log X)^2
+  \qquad (\lvert \beta \rvert \le \tfrac{1}{2}).
+\]
+Integrating $\lvert S_{\mathrm{err}} \rvert^2$ over $\fM(Q)$ gives
+\[
+  \int_{\fM(Q)} \lvert S_{\mathrm{err}}(\alpha) \rvert^2\, d\alpha
+  \ll \sum_{q \le Q} \varphi(q) \int_{-1/(q X^{2/3+\eps'})}^{1/(q X^{2/3+\eps'})}
+      q X (1 + X\lvert \beta \rvert) (\log X)^4\, d\beta
+  \ll Q^3 (\log X)^4 = X^{1 - 3\eps'} (\log X)^4 = o(X).
+\]
+By Cauchy--Schwarz against $\int_{\fM(Q)} \lvert S_{\mathrm{maj}} \rvert^2\, d\alpha \ll X \log X$, the cross term $\int_{\fM(Q)} \lvert S_{\mathrm{maj}} S_{\mathrm{err}} \rvert\, d\alpha$ is $O(X^{1 - \frac{3}{2}\eps'} (\log X)^{5/2}) = o(X)$. Standard completion of the major-arc singular series then yields $r(N; \fM(Q)) = \fS(N) N + O(X Q^{-1+\eta}) + o(X) \ge \frac{1}{4} X$ \emph{pointwise for every even $N \in (X/2, X]$}, with no exceptional modulus ($m = 0$).
 
-For~(2), $F_{n+1}/F_n$ has bounded partial quotients, so distinct pairs $(h, \ell) \in [1, H]^2$ give distinct products $2(F_n + h)(F_{n+1} + \ell)$ whenever $H^3 < F_n/\sqrt{5}$. Writing $E(\alpha) = \sum_{h,\ell=1}^H e(2(F_n+h)(F_{n+1}+\ell)\alpha)$ and applying Dirichlet's theorem at scale $Q_1 = H^{3/2}$ splits $\fm_{\mathrm{gen}}$ into rational approximations with small $q$ (controlled by the step size $2(F_n+h)$) and large $q$ (controlled by geometric-sum cancellation in $\ell$ plus Selberg--Gallagher wide-skirt $L^2$ mass), giving $\int_{\fm} \lvert S\rvert^2 \lvert E\rvert = o(H^2 X)$. Selberg's pointwise upper bound $R(N) \le (C_{\mathrm{sieve}} + o(1))\fS(N) N$ ($C_{\mathrm{sieve}} = 3.3907$, Lichtman) then forces at least $1/3.3907 \approx 29.5\%$ of $\mathcal{B}_n$ to have $R(N) > 0$.
+On the complementary minor arcs $\fm(Q)$, Dirichlet's theorem furnishes $Q < q \le X^{2/3+\eps'}$ with $\lvert \alpha - a/q \rvert \le 1/(q X^{2/3+\eps'})$. By Vaughan's identity~\cite{Vaughan1977},
+\[
+  \sup_{\alpha \in \fm(Q)} \lvert S(\alpha) \rvert
+  \ll \bigl(X Q^{-1/2} + X^{4/5} + X^{1/2} X^{1/3 + \eps'/2}\bigr)(\log X)^4
+  \ll X^{5/6 + \eps'/2}(\log X)^4 \le X^{1 - \Delta}
+\]
+for all large $X$. Applying Lemma~\ref{lem:holder} with $\Delta$ in place of $\delta$ to the dyadic Bose--Chowla block $\cE_k$ of order $s_k := \lfloor \frac{L}{(9+\eps)\log L} \rfloor$ ($L = k\log 2$, $q_k \asymp L^{9+\eps}$) yields
+\[
+  \frac{Z_k}{q_k}
+  \le 512 s_k L^2 \exp\!\left(-\frac{2\Delta L}{s_k}\right)
+  \le \frac{512}{9 + \eps} \cdot \frac{L^{-\eps/6}}{\log L} \longrightarrow 0,
+\]
+since $2\Delta L / s_k \ge (3 + \eps/6)\log L$. Summing over dyadic blocks $k_0 \le k \le K$ gives $\lvert \cE_{\mathrm{GRH}} \cap [1, X] \rvert \asymp (\log X)^{10+\eps}$ and global exception fraction $\ll (\log X)^{-\eps/6}/\log\log X \to 0$. Replacing Vaughan's $L^\infty$ bound by Gallagher's lemma combined with Maynard--Pandey--Radziwi\l\l{} minor-arc estimates raises the effective saving to $\Delta_{\mathrm{MPR}}$ and sharpens the exponent to $(\log X)^{8.2+\eps}$.
+
+\medskip\noindent\textbf{Part (2) (Composite Fibonacci bilinear box $\mathcal{B}_n$).}
+\emph{Step 1: Zero collisions and exact minimum gap $\asymp X^{1/2}/H$.}
+For any distinct $(h_1, \ell_1) \neq (h_2, \ell_2) \in [1, H]^2$, set $\Delta h := h_1 - h_2$ and $\Delta \ell := \ell_1 - \ell_2$ (not both zero, with $\lvert \Delta h \rvert, \lvert \Delta \ell \rvert < H$). Then
+\[
+  (F_n + h_1)(F_{n+1} + \ell_1) - (F_n + h_2)(F_{n+1} + \ell_2)
+  = \Delta h \cdot F_{n+1} + \Delta \ell \cdot F_n + (h_1 \ell_1 - h_2 \ell_2).
+\]
+Because $F_{n+1}/F_n = [1; 1, \dots, 1]$ has all partial quotients equal to $1$, Hurwitz's theorem on Fibonacci convergents implies
+\[
+  \lvert \Delta h \cdot F_{n+1} + \Delta \ell \cdot F_n \rvert
+  \ge \frac{F_n}{(\sqrt{5} + o(1)) H}
+\]
+for every nonzero $(\Delta h, \Delta \ell) \in (-H, H)^2$, while $\lvert h_1 \ell_1 - h_2 \ell_2 \rvert < H^2$. Since $H = \lfloor (\log X)^{5/2+\eps} \rfloor$ satisfies $H^3 \ll F_n / \sqrt{5}$, the linear term strictly dominates $H^2$, so all $H^2$ elements of $\mathcal{B}_n$ are distinct (zero collisions). Moreover, taking $m$ maximal with $F_{m+1} < H$ and setting $\Delta h = F_m$, $\Delta \ell = -F_{m+1}$ gives by d'Ocagne's identity
+\[
+  F_m F_{n+1} - F_{m+1} F_n = (-1)^m F_{n-m} \asymp \frac{F_n}{\phi^m} \asymp \frac{X^{1/2}}{H},
+\]
+establishing the exact minimum gap $\min_{N_1 \neq N_2 \in \mathcal{B}_n} \lvert N_1 - N_2 \rvert \asymp X^{1/2}/H$.
+
+\emph{Step 2: Bilinear minor-arc cancellation and Selberg--Gallagher skirt.}
+Let $E(\alpha) := \sum_{h=1}^H \sum_{\ell=1}^H e(2(F_n + h)(F_{n+1} + \ell)\alpha)$. Fix parameters
+\[
+  Q_0 := (\log X)^{1 + \eps/3},
+  \qquad
+  H_0 := Q_0^{-2} (\log X)^{-2 - \eps/3} = (\log X)^{-4 - \eps},
+  \qquad
+  Q_1 := H^{3/2}.
+\]
+Decompose $[0,1] = \fM_0 \cup (\fM_{\mathrm{wide}} \setminus \fM_0) \cup \fm_{\mathrm{gen}}$, where $\fM_0$ consists of standard narrow major arcs ($q \le Q_0$, $\lvert \beta \rvert \le (\log X)^{B_1}/X$) and $\fM_{\mathrm{wide}} := \fM_{\mathrm{wide}}(Q_0, H_0)$.
+\begin{itemize}
+  \item \emph{Narrow major arcs $\fM_0$}: Under GRH, standard integration yields $\int_{\fM_0} S(\alpha)^2 E(-\alpha)\, d\alpha = (1 + o(1))\sum_{N \in \mathcal{B}_n} \fS(N) N$.
+  \item \emph{Wide skirt $\fM_{\mathrm{wide}} \setminus \fM_0$}: By Gallagher's lemma combined with Selberg's GRH short-interval prime variance in arithmetic progressions modulo $q \le Q_0$,
+  \[
+    \int_{\fM_{\mathrm{wide}} \setminus \fM_0} \lvert S(\alpha) \rvert^2\, d\alpha
+    \ll Q_0^2 H_0 X (\log X)^2 + \frac{X}{(\log X)^{B_1 - 2}}
+    \ll \frac{X}{(\log X)^{\eps/3}} = o(X),
+  \]
+  so trivially $\lvert \int_{\fM_{\mathrm{wide}} \setminus \fM_0} S(\alpha)^2 E(-\alpha)\, d\alpha \rvert \le H^2 \cdot o(X) = o(H^2 X)$.
+  \item \emph{Genuine minor arcs $\fm_{\mathrm{gen}}$}: For any $\alpha \in \fm_{\mathrm{gen}}$, Dirichlet's theorem gives $1 \le q \le Q_1$, $(a, q) = 1$, and $2\alpha = \frac{a}{q} + \beta$ with $\lvert \beta \rvert \le 1/(q Q_1)$. Summing the inner geometric series in $\ell$ gives
+  \[
+    \lvert E(\alpha) \rvert \le \sum_{h=1}^H \min\!\left(H, \frac{1}{2\|2(F_n + h)\alpha\|}\right).
+  \]
+  If $Q_0 < q \le Q_1$, Vinogradov's reciprocal-sum bound yields
+  \[
+    \lvert E(\alpha) \rvert \ll \left(\frac{H^2}{q} + H + q\right) \log(2q)
+    \ll \left(\frac{H^2}{Q_0} + H^{3/2}\right)\log H
+    \ll \frac{H^2}{(\log X)^{1 + \eps/3}} \log\log X.
+  \]
+  If $q \le Q_0$, then $\alpha \notin \fM_{\mathrm{wide}}$ forces $H_0 < \lvert \beta \rvert \le 1/(q Q_1)$. Splitting $h \in [1, H]$ into residue classes modulo $q$ (each shifting by step $q\beta$ per block), each class contributes at most $O((H\lvert\beta\rvert + 1)(H + \frac{\log H}{q\lvert\beta\rvert}))$, and summing over the $q$ classes gives
+  \[
+    \lvert E(\alpha) \rvert
+    \ll q H^2 \lvert\beta\rvert + q H + H \log H + \frac{\log H}{\lvert\beta\rvert}
+    \le \frac{H^2}{Q_1} + Q_0 H + H\log H + \frac{\log H}{H_0}
+    \ll \frac{H^2 \log H}{(\log X)^{1 + \eps}},
+  \]
+  since $H^2 H_0 = (\log X)^{1 + \eps}$. In both subcases $\sup_{\fm_{\mathrm{gen}}} \lvert E(\alpha) \rvert = o(H^2 / \log X)$, so Parseval $\int_0^1 \lvert S \rvert^2 \ll X\log X$ gives $\lvert \int_{\fm_{\mathrm{gen}}} S^2 E(-\alpha)\, d\alpha \rvert = o(H^2 X)$.
+\end{itemize}
+
+\emph{Step 3: Positive Goldbach proportion.}
+Combining all three regions yields $\sum_{N \in \mathcal{B}_n} R(N) = (1+o(1))\sum_{N \in \mathcal{B}_n} \fS(N) N$. Applying the pointwise linear-sieve upper bound $R(N) \le (C_{\mathrm{sieve}} + o(1)) \fS(N) N$ ($C_{\mathrm{sieve}} = 3.3907$, Lichtman; or $4$ via elementary Selberg sieve), the represented subset $\mathcal{B}_n^+ := \{N \in \mathcal{B}_n : R(N) > 0\}$ carries at least $(1/C_{\mathrm{sieve}} - o(1)) \ge 29.49\%$ (and $\approx 29.5\%$ in $\fS(N)$-weight, matching cardinality since $\fS(N)$ concentrates tightly around its mean on $\mathcal{B}_n$) of the elements of $\mathcal{B}_n$.
 \end{proof}
 
 \section{Riesz-Product Obstruction for Mixed-Base Lacunary Sums}
@@ -392,7 +477,7 @@ where $M_i = \frac{J - j_0}{r} + O(1) = \frac{\log b_i}{2 r \log B} K_i - O(\log
 The Lean~4 (\texttt{v4.36.0}) development in \texttt{lean/GoldbachPolylog/} is split cleanly into two tracks:
 \begin{itemize}
   \item \texttt{PolylogBoseChowla.lean} (17 theorems, 0~\texttt{sorry}, standard axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} only): the classical GRH-free finite-field Bose--Chowla theorem over arbitrary extensions $E/F$, the exact $s! \, Z^s$ $2s$-th moment bound, the H\"older exceptional-set reduction, the polylogarithmic exponential collapse, the Landau--Page $P$-switch and $T_1$ cancellation, the single-modulus Siegel lower bound, the harmonic-sum $\ell^1$ lemma, the Katz-to-equidistribution bridge, and \texttt{polylog\_block\_exception\_assembly}.
-  \item \texttt{GrhPolylogBoseChowla.lean} (7 theorems, 0~\texttt{sorry}): states \texttt{DirichletGRH} verbatim via Mathlib's \texttt{DirichletCharacter.LFunction}, declares the single sanctioned formal-GRH axiom \texttt{dirichlet\_grh}, and proves the GRH major-arc cutoff $Q^3 = X^{1-3\eps}$, the explicit $(\log X)^{10+\eps}$ collapse, \texttt{unconditional\_grh\_polylog\_block\_exception}, and the Selberg weighted positive-proportion bound ($\ge 29.5\%$) for the composite Fibonacci bilinear box.
+  \item \texttt{GrhPolylogBoseChowla.lean} (7 theorems, 0~\texttt{sorry}): states \texttt{DirichletGRH} verbatim via Mathlib's \texttt{DirichletCharacter.LFunction}, declares the single named axiom \texttt{dirichlet\_grh} (standing in for the formal proof of Dirichlet GRH in \texttt{grh-lean}), and proves the GRH major-arc cutoff $Q^3 = X^{1-3\eps}$, the explicit $(\log X)^{10+\eps}$ collapse, \texttt{polylog\_block\_exception\_of\_dirichlet\_grh\_axiom}, and the Selberg weighted positive-proportion bound ($\ge 29.5\%$) for the composite Fibonacci bilinear box.
 \end{itemize}
 
 To keep the formalization boundary transparent, the module \texttt{GoldbachPolylog/Challenge.lean} collects statement-only \texttt{Prop} declarations for both the kernel-verified theorems and the explicit classical analytic interfaces (lemma gaps) not yet formalized in Lean~4:

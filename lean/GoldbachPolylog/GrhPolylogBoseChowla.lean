@@ -2,11 +2,12 @@ import GoldbachPolylog.PolylogBoseChowla
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 
 /-!
-# GRH Polylogarithmic Bose–Chowla Goldbach Module (Unconditional via Formal GRH)
+# GRH Polylogarithmic Bose–Chowla Goldbach Module (Conditional on Dirichlet GRH)
 
-Formalizes the GRH-based polylogarithmic `1+1` theorem (Theorem 2 of the manuscript):
-- Explicit GRH interface `DirichletGRH` and sanctioned axiom `dirichlet_grh`
-  (reflecting the unconditional Lean 4 formalization of Dirichlet GRH in `grh-lean`, Nov 2026).
+Formalizes the Dirichlet-GRH polylogarithmic `1+1` theorem (Theorem 2 of the manuscript,
+conditional on Dirichlet GRH, which is formally verified in Lean 4 by `grh-lean`, Nov 2026):
+- Explicit GRH statement `DirichletGRH` (via Mathlib's `DirichletCharacter.LFunction`) and
+  a single named axiom `dirichlet_grh` standing in for `grh-lean` in this standalone package.
 - Exact GRH major-arc cutoff (`Q = X^{1/3 - ε'}` gives `Q^3 = X^{1 - 3ε'}`) and Vaughan
   minor-arc saving `Δ = 1/6 - ε'/2`.
 - Exact polylogarithmic collapse at explicit exponent `(log X)^{10 + ε}` (`q_k ≍ (log X)^{9 + ε}`):
@@ -137,9 +138,9 @@ theorem grh_polylog_block_exception_assembly
       mul_le_mul_of_nonneg_left hcollapse (by norm_num)
     _ = (512 / (9 + ε)) * (Real.log X) ^ (-(ε / 6) : ℝ) / Real.log (Real.log X) := by ring
 
-/-- Unconditional version of `grh_polylog_block_exception_assembly` discharging `DirichletGRH`
-via the sanctioned formal-GRH axiom `dirichlet_grh`. -/
-theorem unconditional_grh_polylog_block_exception
+/-- GRH dyadic-block exception bound discharging `DirichletGRH` via the named axiom
+`dirichlet_grh` (standing in for the formal Lean 4 proof of Dirichlet GRH in `grh-lean`). -/
+theorem polylog_block_exception_of_dirichlet_grh_axiom
     {X Z ε : ℝ} {q s : ℕ}
     (hX : Real.exp 1 < X) (hZ : 0 ≤ Z) (hε : 0 < ε) (hs : 1 ≤ s) (hq : 1 ≤ q)
     (hq_lb : (1 / 2 : ℝ) * (X / 4) ^ (1 / (s : ℝ)) ≤ (q : ℝ))

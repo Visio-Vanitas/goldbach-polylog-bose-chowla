@@ -22,7 +22,7 @@ import GoldbachPolylog
 #print axioms GoldbachPolylog.Grh.grh_vaughan_delta_lt_sixth
 #print axioms GoldbachPolylog.Grh.grh_polylog_exp_collapse
 #print axioms GoldbachPolylog.Grh.grh_polylog_block_exception_assembly
-#print axioms GoldbachPolylog.Grh.unconditional_grh_polylog_block_exception
+#print axioms GoldbachPolylog.Grh.polylog_block_exception_of_dirichlet_grh_axiom
 #print axioms GoldbachPolylog.Grh.selberg_weighted_positive_proportion
 #print axioms GoldbachPolylog.Grh.lichtman_sieve_proportion_lower
 #print axioms GoldbachPolylog.Challenge.grh_polylog_block_exception_of_analytic_inputs

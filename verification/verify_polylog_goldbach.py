@@ -397,12 +397,14 @@ def run_grh_box_and_riesz_audit() -> bool:
         a, b = 1, 1
         for _ in range(n_fib - 2):
             a, b = b, a + b
-        elems = [2 * (a + h) * (b + l) for h in range(1, H + 1) for l in range(1, H + 1)]
+        elems = sorted(2 * (a + h) * (b + l) for h in range(1, H + 1) for l in range(1, H + 1))
         coll = len(elems) - len(set(elems))
-        all_ok = all_ok and (coll == 0)
+        min_gap = min(elems[i + 1] - elems[i] for i in range(len(elems) - 1))
+        scale_gap = math.sqrt(2.0 * a * b) / H
+        all_ok = all_ok and (coll == 0) and (min_gap > 0)
         print(
             f"  Fib box (F_{n_fib}={a}, F_{n_fib+1}={b}), H={H}: |E|={H*H}, collisions={coll}, "
-            f"100%-composite=True"
+            f"min_gap={min_gap} (ratio to X^(1/2)/H = {min_gap/scale_gap:.3f}), 100%-composite=True"
         )
 
     print("  Asymptotic Riesz-product minor-arc lower-bound constants c_{r,B} = 2^{-r} prod log(b_i)/(2r log B):")

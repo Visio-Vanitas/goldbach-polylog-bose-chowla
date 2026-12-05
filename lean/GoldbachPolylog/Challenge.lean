@@ -154,7 +154,8 @@ structure GrhDyadicBlockAnalyticInputs (X Z ε : ℝ) (s : ℕ) : Prop where
         Real.sqrt (s : ℝ) * Real.sqrt Z
 
 /-- Top-level GRH dyadic-block exception theorem at explicit density `(log X)^{10 + ε}`,
-treating formal Dirichlet GRH as unconditional via `GoldbachPolylog.Grh.dirichlet_grh`. -/
+conditional on Dirichlet GRH (discharged via `GoldbachPolylog.Grh.dirichlet_grh`, standing
+in for the formal Lean 4 proof in `grh-lean`). -/
 theorem grh_polylog_block_exception_of_analytic_inputs
     {X Z ε : ℝ} {q s : ℕ}
     (hX : Real.exp 1 < X) (hZ : 0 ≤ Z) (hε : 0 < ε) (hs : 1 ≤ s) (hq : 1 ≤ q)
@@ -163,7 +164,7 @@ theorem grh_polylog_block_exception_of_analytic_inputs
     (hin : GrhDyadicBlockAnalyticInputs X Z ε s) :
     Z / (q : ℝ) ≤
       (512 / (9 + ε)) * (Real.log X) ^ (-(ε / 6) : ℝ) / Real.log (Real.log X) :=
-  Grh.unconditional_grh_polylog_block_exception hX hZ hε hs hq hq_lb hs_ub
+  Grh.polylog_block_exception_of_dirichlet_grh_axiom hX hZ hε hs hq hq_lb hs_ub
     hin.grh_vaughan_holder_minor_arc
 
 end GoldbachPolylog.Challenge
