@@ -1,0 +1,20 @@
+import GoldbachPolylog
+
+#print axioms GoldbachPolylog.multiset_map_eq_iff_exists_perm
+#print axioms GoldbachPolylog.bose_chowla_multiset_eq_of_prod_eq
+#print axioms GoldbachPolylog.bose_chowla_dlog_Bs_property
+#print axioms GoldbachPolylog.bose_chowla_even_shift_Bs_property
+#print axioms GoldbachPolylog.isBsSet_iff_multiset
+#print axioms GoldbachPolylog.bose_chowla_even_shift_image_isBsSet
+#print axioms GoldbachPolylog.Bs_set_subset
+#print axioms GoldbachPolylog.Bs_set_moment_card_le
+#print axioms GoldbachPolylog.holder_minor_arc_exceptional_bound
+#print axioms GoldbachPolylog.polylog_exceptional_ratio_bound
+#print axioms GoldbachPolylog.polylog_s_choice_exp_collapse
+#print axioms GoldbachPolylog.landau_page_P_switch_zero_free_eq
+#print axioms GoldbachPolylog.landau_page_T1_auto_cancel
+#print axioms GoldbachPolylog.siegel_single_modulus_major_arc_lower
+#print axioms GoldbachPolylog.harmonic_sum_le_one_add_log
+#print axioms GoldbachPolylog.discrete_log_equidistribution_bridge
+#print axioms GoldbachPolylog.polylog_block_exception_assembly
+#print axioms GoldbachPolylog.Challenge.polylog_block_exception_of_analytic_inputs

@@ -1,0 +1,461 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!50!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\fM}{\mathfrak{M}}
+\newcommand{\fm}{\mathfrak{m}}
+\newcommand{\fS}{\mathfrak{S}}
+
+\title[Unconditional Binary Goldbach on an Explicit Polylogarithmic Sequence]{%
+  Unconditional 100\% Binary Goldbach on an Explicit\\
+  Polylogarithmic Sequence via Finite-Field Bose--Chowla\\
+  $B_s$-Sets and Katz Equidistribution}
+
+\author{Goldbach Research Group}
+\date{December 5, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We construct an explicit, deterministic, prime-free sequence $\cE \subset 2\N$ of polylogarithmic counting function
+\[
+  \lvert \cE \cap [1, X] \rvert \asymp (\log X)^C
+\]
+(for an explicit effective constant $C > 0$) and prove \emph{unconditionally and effectively} that almost every element of $\cE$ is a sum of two primes:
+\[
+  \frac{\#\{N \in \cE \cap [1, X] : N \neq p_1 + p_2\}}{\lvert \cE \cap [1, X] \rvert}
+  \ll \frac{(\log\log X)^4}{(\log X)^2} \longrightarrow 0.
+\]
+This improves exponentially upon the classical unconditional sparsity barrier $\exp((\log X)^{2/3+\eps})$ of Br\"udern and Perelli (1998), without assuming GRH, QRH, or Siegel's ineffective theorem. The construction encodes discrete logarithms of translates $\theta_k + a$ inside finite-field extensions $\F_{q_k^{s_k}} / \F_{q_k}$ of growing degree $s_k \asymp \frac{\log X}{\log\log X}$ (taking $q_k = 2^{r_k}$ so that no primes appear in the definition of $\cE$, or $q_k = p_k$ prime). Exact Bose--Chowla $B_{s_k}$-set structure bounds the $2s_k$-th moment by $s_k! \, Z^{s_k}$ with no Vinogradov-constant blowup; a Landau--Page $P$-switch ($P' = X^{3\delta}$ vs.\ $P = X^{6\delta}$) inside Montgomery--Vaughan's pointwise major-arc formula eliminates the $\gcd(N, \tilde{r})$ term automatically and isolates any possible Siegel-zero obstruction to divisibility by a single odd modulus $m \gg (\log X)^2/(\log\log X)^4$; and Katz's character-sum bound (1989) combined with an exact discrete Fourier $\ell^1$ estimate proves modular equidistribution of Bose--Chowla discrete logarithms modulo $m$.
+
+Under GRH, the same construction yields explicit density $(\log X)^{10+\eps}$ (elementary Vaughan minor arcs) and $(\log X)^{8.2+\eps}$ (Gallagher and Maynard--Pandey--Radziwi\l\l), complemented by a $100\%$-composite Fibonacci bilinear box of block size $(\log X)^{5+2\eps}$ with positive Goldbach proportion $\ge 29.5\%$. Finally, we prove a short elementary Riesz-product obstruction showing why mixed-base lacunary sequences $2^{a_1} + 3^{a_2} + \cdots + p_r^{a_r}$ suffer $\Omega(\lvert\cE\rvert)$ minor-arc spikes even outside power-saving wide major arcs. The algebraic, combinatorial, analytic-reduction, and equidistribution-bridge core is formalized in Lean~4 (\texttt{v4.36.0}) with zero \texttt{sorry} and standard axioms only, with all external analytic inputs isolated as explicit typed interfaces in \texttt{GoldbachPolylog/Challenge.lean}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+A central quantitative measure of progress toward the binary Goldbach conjecture ($N = p_1 + p_2$ for every even $N \ge 4$) is how sparse an explicit deterministic sequence $\cE \subset 2\N$ can be while still proving unconditionally that $100\%$ (almost all) of its elements are Goldbach numbers.
+
+Classically, Montgomery and Vaughan~\cite{MV1975} established a power saving $E(X) \ll X^{1-\delta}$ for the full exceptional set of even integers up to $X$. For thin explicit sequences, Perelli~\cite{Per1996} and Br\"udern--Kawada--Wooley~\cite{BKW2000} proved almost-all Goldbach along polynomial values $2\Phi(n)$ (counting function $X^{1/d}$). The sparsest unconditional $100\%$-Goldbach explicit sequence in the literature has stood for nearly three decades at the landmark result of Br\"udern and Perelli~\cite{BP1998}, who used the sequence of even integers nearest to $\exp((\log n)^\gamma)$ ($1 < \gamma < 3/2$), achieving counting function
+\[
+  \lvert \cE_{\mathrm{BP}} \cap [1, X] \rvert = \exp\!\left((\log X)^{2/3 + \eps}\right).
+\]
+Both analytic exponential sequences $\exp((\log n)^\gamma)$ and growing-degree polynomials $2n^{d(X)}$ stall at the exponent $2/3$ in $\exp((\log X)^{2/3})$: Weyl/Vinogradov $L^\infty$ bounds save $\exp(-c\log X / d^3)$ while all known explicit-in-$d$ Vinogradov mean value constants grow like $D(s, d) = \exp(c s d \log d)$, whose $(2s)$-th root $\exp(\frac{c}{2} d \log d)$ again forces $d \ll (\log X)^{1/3}$. Unconditional short-interval almost-all results (Baker--Harman--Pintz~\cite{BHP1997}, Grimmelt~\cite{Grimmelt2019}) remain at polynomial density $X^{7/120+\eps}$.
+
+In this paper we bypass the polynomial/exponential-sum moment explosion altogether by replacing polynomials with explicit finite-field \emph{Bose--Chowla $B_s$-sets} of growing order $s_k \asymp \frac{\log X}{\log\log X}$. Because every subset $\cZ$ of a $B_s$-set satisfies the exact moment bound
+\[
+  \int_0^1 \lvert f_\cZ(\alpha) \rvert^{2s}\, d\alpha \le s! \, \lvert \cZ \rvert^s
+\]
+with $(s!)^{1/(2s)} \le \sqrt{s}$ instead of $\exp(c d \log d)$, Hölder's inequality against Vaughan's minor-arc estimate drives the required block size all the way down to a fixed power of $\log X$. The only subtle obstacle is handling a possible Landau--Siegel exceptional zero on the major arcs without sacrificing either effectiveness or polylogarithmic density. We resolve this by pairing a two-scale Landau--Page $P$-switch ($P' = X^{3\delta}$ vs.\ $P = X^{6\delta}$) with Katz's character-sum bound~\cite{Katz1989} for translates $\theta + a$ in finite-field extensions.
+
+\subsection{Explicit Construction}
+
+Let $\delta > 0$ be an effective absolute constant sufficiently small for Montgomery--Vaughan's pointwise major-arc theorem~\cite[Sections~6--8]{MV1975} (as recorded in~\cite[Section~3]{BKW2000}) at both $P' = X^{3\delta}$ and $P = X^{6\delta}$, with $6\delta < 2/5$. For every integer $k \ge k_0(\delta)$ (so $X = 2^k$), define:
+\begin{enumerate}[label=(\roman*)]
+  \item $s_k := \left\lfloor \frac{\delta k \log 2}{3 \log(k \log 2)} \right\rfloor \ge 2$;
+  \item $r_k := \left\lfloor \frac{k - 2}{s_k} \right\rfloor \ge 1$ and $q_k := 2^{r_k}$ (prime-free characteristic-$2$ version), or alternatively $q_k := p_k$, the largest prime $\le (X/4)^{1/s_k}$ (prime-field version). In both cases,
+  \[
+    \frac{1}{2}\left(\frac{X}{4}\right)^{1/s_k} < q_k \le \left(\frac{X}{4}\right)^{1/s_k},
+    \qquad Q_k := q_k^{s_k} - 1 < \frac{X}{4} = 2^{k-2};
+  \]
+  \item let $\F_{q_k^{s_k}} / \F_{q_k}$ be the degree-$s_k$ extension defined by the lexicographically first monic primitive polynomial $f_k(T) \in \F_{q_k}[T]$ of degree $s_k$, with root $\theta_k = T \bmod f_k$ (which is simultaneously a generator $g_k = \theta_k$ of $\F_{q_k^{s_k}}^\times$ of order $Q_k$ and an extension generator $\F_{q_k}[\theta_k] = \F_{q_k^{s_k}}$);
+  \item for each $a \in \F_{q_k}$, since $s_k \ge 2$ we have $\theta_k + a \neq 0$, so there is a unique discrete logarithm $d_a \in \{1, \dots, Q_k\}$ with $g_k^{d_a} = \theta_k + a$;
+  \item set the dyadic block and global explicit sequence
+  \[
+    \cE_k := \{ 2^{k-1} + 2 d_a : a \in \F_{q_k} \} \subset (2^{k-1}, 2^k) \cap 2\N,
+    \qquad
+    \cE := \bigcup_{k \ge k_0} \cE_k.
+  \]
+\end{enumerate}
+
+Notice that in the $q_k = 2^{r_k}$ version, \emph{no primes appear anywhere in the definition of $\cE$}, the elements of $\cE_k$ are spread across the full dyadic range $(2^{k-1}, 2^k)$ rather than clustered in short intervals, and $\lvert \cE_k \rvert = q_k$ exactly.
+
+\subsection{Main Theorems}
+
+\begin{theorem}[Unconditional Effective Polylogarithmic $100\%$-Goldbach]\label{thm:main}
+Let $\cE = \bigcup_{k \ge k_0} \cE_k$ be the explicit deterministic sequence constructed above (either $q_k = 2^{r_k}$ or $q_k = p_k$). Unconditionally and effectively:
+\begin{enumerate}[label=(\arabic*)]
+  \item $\cE$ has polylogarithmic counting function: for all $X \ge 2^{k_0}$,
+  \[
+    \lvert \cE \cap [1, X] \rvert \asymp_\delta (\log X)^{1 + 3/\delta}.
+  \]
+  \item Almost every $N \in \cE$ is a sum of two primes $> X^{3\delta}$: for all $X \ge 2^{k_0}$,
+  \[
+    \frac{\#\{N \in \cE \cap [1, X] : N \neq p_1 + p_2\}}{\lvert \cE \cap [1, X] \rvert}
+    \ll_\delta \frac{(\log\log X)^4}{(\log X)^2} \longrightarrow 0.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Sharper Exponent and Katz-Free Variant]
+Using Vaughan's full saving $\Delta = \frac{3}{2}\delta - \eta$ at $P_0 = X^{3\delta}$ and choosing $s_k = \lfloor \frac{(3\delta - 2\eta) \log X}{(3+\eps)\log\log X} \rfloor$ sharpens the unconditional counting exponent in Theorem~\ref{thm:main} from $1 + 3/\delta$ to $1 + \frac{1+\eps}{\delta}$ (still strictly polylogarithmic and effective). Moreover, even without Katz~\cite{Katz1989}, an elementary $B_s$-pigeonhole bound $\#\{N \in \cE_k : m \mid N\} \le 8 s_k q_k m^{-1/s_k}$ already breaks Br\"udern--Perelli's $2/3$ exponent unconditionally and effectively down to $\exp(C\sqrt{\log X \cdot \log\log X})$.
+\end{remark}
+
+\begin{theorem}[GRH Explicit Polylogarithmic Density and Composite Bilinear Box]\label{thm:grh}
+Assume GRH for Dirichlet $L$-functions.
+\begin{enumerate}[label=(\arabic*)]
+  \item For every fixed $\eps > 0$, choosing $s_k = \lfloor \frac{\log X}{(9+\eps)\log\log X} \rfloor$ in the same Bose--Chowla construction yields an explicit $100\%$-Goldbach sequence of global counting function $(\log X)^{10+\eps}$ using elementary Vaughan minor arcs ($Q = X^{1/3-\eps'}$), and $(\log X)^{8.2+\eps}$ when combined with Gallagher's lemma and Maynard--Pandey--Radziwi\l\l{} minor-arc bounds.
+  \item Let $F_n$ be the $n$-th Fibonacci number with $F_n F_{n+1} \asymp X$, and let $H = \lfloor (\log X)^{5/2 + \eps} \rfloor$. The $100\%$-composite, collision-free bilinear box
+  \[
+    \mathcal{B}_n := \{ 2(F_n + h)(F_{n+1} + \ell) : 1 \le h, \ell \le H \}
+  \]
+  (of size $H^2 \asymp (\log X)^{5+2\eps}$ and minimum gap $\asymp X^{1/2}$) satisfies $\sum_{N \in \mathcal{B}_n} R(N) = (1+o(1))\sum_{N \in \mathcal{B}_n} \fS(N) N$, whence at least $(1/C_{\mathrm{sieve}} - o(1)) \ge 29.5\%$ of $\mathcal{B}_n$ are binary Goldbach sums.
+\end{enumerate}
+\end{theorem}
+
+Finally, to explain why natural additive lacunary constructions such as $2^{a_1} + 3^{a_2} + \cdots + p_r^{a_r}$ cannot be handled by circle-method minor-arc savings---even after excising power-saving wide major arcs---we prove an unconditional elementary obstruction.
+
+\begin{theorem}[Riesz-Product Obstruction for Mixed-Base Lacunary Sums]\label{thm:riesz}
+Let $b_1, \dots, b_r \ge 2$ be fixed integers, $B = \max(3, b_1, \dots, b_r)$, $K_i = \lfloor \log_{b_i} X \rfloor$, and $T_{b_i}(\alpha) = \sum_{1 \le a \le K_i} e(b_i^a \alpha)$. For any wide major-arc set
+\[
+  \fM_{\mathrm{wide}}(Q, H) := \bigcup_{1 \le q \le Q} \bigcup_{\substack{1 \le a \le q \\ (a,q)=1}} \left[\frac{a}{q} - H, \frac{a}{q} + H\right]
+\]
+with $Q^2 H = o(1)$ and $\log(1/H) = o(\log X)$ (including power-saving $Q = X^\delta, H = X^{-2\delta-\eta}$), the complementary minor arcs $\fm_{\mathrm{gen}}(Q, H) := [0,1] \setminus \fM_{\mathrm{wide}}(Q, H)$ satisfy
+\[
+  \sup_{\alpha \in \fm_{\mathrm{gen}}(Q, H)} \left\lvert \prod_{i=1}^r T_{b_i}(\alpha) \right\rvert
+  \ge \left(2^{-r} \prod_{i=1}^r \frac{\log b_i}{2 r \log B} - o(1)\right) \prod_{i=1}^r K_i
+  = \Omega\!\left(\prod_{i=1}^r K_i\right).
+\]
+\end{theorem}
+
+\section{Finite-Field Bose--Chowla \texorpdfstring{$B_s$}{Bs}-Sets and Exact \texorpdfstring{$2s$}{2s}-th Moment}
+
+\begin{lemma}[General Finite-Field Bose--Chowla Property]\label{lem:bose-chowla}
+Let $E/F$ be a field extension, let $s \ge 2$, and let $\theta \in E$ satisfy $P(\theta) \neq 0$ for every nonzero polynomial $P \in F[T]$ of degree $< s$. Suppose $g \in E^\times$ has $g^Q = 1$ ($Q \ge 1$) and $d : F \to \N$ satisfies $g^{d(a)} = \theta + a$ for all $a \in F$. Then for any $a, b : \{1, \dots, s\} \to F$:
+\[
+  \sum_{i=1}^s d(a_i) \equiv \sum_{i=1}^s d(b_i) \pmod Q
+  \implies
+  \{a_1, \dots, a_s\} = \{b_1, \dots, b_s\} \text{ as multisets}.
+\]
+In particular, the shifted even set $\cE_k = \{2^{k-1} + 2 d_a : a \in \F_{q_k}\}$ has cardinality $q_k$ and is an exact $B_{s_k}$-set in $\Z$: $\sum_{i=1}^{s_k} N(a_i) = \sum_{i=1}^{s_k} N(b_i)$ implies that $(b_1, \dots, b_{s_k})$ is a permutation of $(a_1, \dots, a_{s_k})$.
+\end{lemma}
+
+\begin{proof}
+From $\sum d(a_i) \equiv \sum d(b_i) \pmod Q$ and $g^Q = 1$ we obtain in $E$:
+\[
+  \prod_{i=1}^s (\theta + a_i) = g^{\sum d(a_i)} = g^{\sum d(b_i)} = \prod_{i=1}^s (\theta + b_i).
+\]
+Define $P(T) := \prod_{i=1}^s (T + a_i) - \prod_{i=1}^s (T + b_i) \in F[T]$. Since both products are monic of degree $s$, their leading terms cancel and $\deg P < s$. Because $P(\theta) = 0$, the minimal-degree hypothesis forces $P \equiv 0$ in $F[T]$. Comparing root multisets of $\prod_{i=1}^s (T + a_i) = \prod_{i=1}^s (T + b_i)$ in the UFD $F[T]$ gives $\{a_1, \dots, a_s\} = \{b_1, \dots, b_s\}$. Finally, $N(a) = 2^{k-1} + 2 d_a$ is an affine injection of $d_a$, so $\sum N(a_i) = \sum N(b_i)$ implies $\sum d(a_i) = \sum d(b_i)$ in $\Z$ and hence modulo $Q_k$.
+\end{proof}
+
+\begin{lemma}[Exact $2s$-th Moment Bound for Every Subset]\label{lem:moment}
+Let $\cZ \subset \cE_k$ be any subset of size $Z = \lvert \cZ \rvert$, and let $f_\cZ(\alpha) := \sum_{N \in \cZ} e(N\alpha)$. Then
+\[
+  \int_0^1 \lvert f_\cZ(\alpha) \rvert^{2s_k}\, d\alpha
+  = \#\{(z, w) \in \cZ^{s_k} \times \cZ^{s_k} : z_1 + \cdots + z_{s_k} = w_1 + \cdots + w_{s_k}\}
+  \le s_k! \, Z^{s_k}.
+\]
+\end{lemma}
+
+\begin{proof}
+The first equality is Parseval's identity for $(f_\cZ(\alpha))^{s_k}$. For each of the $Z^{s_k}$ tuples $z \in \cZ^{s_k}$, Lemma~\ref{lem:bose-chowla} forces any $w \in \cZ^{s_k}$ with $\sum w_i = \sum z_i$ to be of the form $z \circ \sigma$ for some permutation $\sigma \in S_{s_k}$, leaving at most $s_k!$ choices of $w$ per fiber.
+\end{proof}
+
+\section{Minor-Arc H\"older Reduction}
+
+For $X = 2^k$ and a major-arc cutoff $P_0 \in \{X^{3\delta}, X^{6\delta}\}$, define as in~\cite{BKW2000}:
+\[
+  S(\alpha) := \sum_{P_0 < p \le X} (\log p) e(\alpha p),
+  \qquad
+  r(N; \mathcal{B}) := \int_{\mathcal{B}} S(\alpha)^2 e(-N\alpha)\, d\alpha,
+\]
+with major arcs $\fM(P_0) := \bigcup_{q \le P_0} \bigcup_{(a,q)=1} \{\alpha \in [0,1] : \lvert q\alpha - a \rvert \le P_0 X^{-1}\}$ and minor arcs $\fm(P_0) := [0,1] \setminus \fM(P_0)$.
+
+\begin{lemma}[Vaughan--H\"older Exceptional Bound on $\cE_k$]\label{lem:holder}
+Let $\delta \in (0, 1/15)$, $P_0 \in \{X^{3\delta}, X^{6\delta}\}$, and suppose $\sup_{\alpha \in \fm(P_0)} \lvert S(\alpha) \rvert \le X^{1-\delta}$ (valid for all $X \ge X_1(\delta)$ by Vaughan's identity~\cite{Vaughan1977} since $P_0 \ge X^{3\delta}$ and $1 - \delta > 4/5$). Let
+\[
+  \cZ := \{N \in \cE_k : r(N) = 0 \text{ and } r(N; \fM(P_0)) \ge \tfrac{1}{4} X\},
+  \qquad Z := \lvert \cZ \rvert.
+\]
+Then for $L = \log X$ and $s = s_k \ge 1$,
+\[
+  Z \le 64 s L^2 X^{\frac{1 - 2\delta}{s}},
+  \qquad
+  \frac{Z}{q_k} \le 512 s L^2 \exp\!\left(-\frac{2\delta L}{s}\right).
+\]
+In particular, for $s_k = \lfloor \frac{\delta L}{3 \log L} \rfloor$,
+\[
+  \frac{Z}{q_k} \le \frac{512 \delta}{3} \cdot \frac{1}{L^3 \log L}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\fM(P_0)$ is symmetric under $\alpha \mapsto -\alpha \pmod 1$, both $r(N; \fM(P_0))$ and $r(N; \fm(P_0))$ are real. Every $N \in \cZ$ satisfies $-r(N; \fm(P_0)) = r(N; \fM(P_0)) \ge \frac{1}{4} X$. Summing over $\cZ$ and applying H\"older's inequality with conjugate exponents $\frac{2s}{2s-1}$ and $2s$:
+\begin{align*}
+  \frac{1}{4} X Z
+  &\le -\int_{\fm(P_0)} S(\alpha)^2 f_\cZ(-\alpha)\, d\alpha
+   \le \int_{\fm(P_0)} \lvert S(\alpha) \rvert^2 \lvert f_\cZ(\alpha) \rvert\, d\alpha \\
+  &\le \left(\sup_{\fm(P_0)} \lvert S \rvert\right)^{\frac{1}{s}}
+       \left(\int_0^1 \lvert S(\alpha) \rvert^2\, d\alpha\right)^{1 - \frac{1}{2s}}
+       \left(\int_0^1 \lvert f_\cZ(\alpha) \rvert^{2s}\, d\alpha\right)^{\frac{1}{2s}}.
+\end{align*}
+By Parseval and Chebyshev's bound $\vartheta(X) \le 2X$, $\int_0^1 \lvert S(\alpha)\rvert^2\, d\alpha \le 2 X L$. Using $\sup_{\fm(P_0)} \lvert S \rvert \le X^{1-\delta}$ and Lemma~\ref{lem:moment} with $(s!)^{1/(2s)} \le \sqrt{s}$,
+\[
+  \frac{1}{4} X Z \le (2 L) X^{1 + \frac{1}{2s} - \frac{\delta}{s}} \sqrt{s}\, Z^{1/2}.
+\]
+Dividing by $X Z^{1/2}$ (trivial if $Z = 0$) and squaring yields $Z \le 64 s L^2 X^{(1-2\delta)/s}$. Since $q_k > \frac{1}{2}(X/4)^{1/s}$ and $4^{1/s} \le 4$, we have $X^{1/s}/q_k \le 8$, giving $Z/q_k \le 512 s L^2 \exp(-2\delta L/s)$. Finally, $s \le \frac{\delta L}{3 \log L}$ implies $2\delta L / s \ge 6 \log L$, hence $\exp(-2\delta L/s) \le L^{-6}$.
+\end{proof}
+
+\section{The Landau--Page \texorpdfstring{$P$}{P}-Switch and Single-Modulus Siegel Filter}
+
+Recall the classical Landau--Page theorem: there exists an effective absolute constant $c_0 > 0$ such that for every $Q \ge 2$, among all primitive Dirichlet characters $\chi \pmod q$ with $q \le Q$, at most one real primitive character $\tilde{\chi} \pmod{\tilde{r}}$ has a real zero $\tilde{\beta}$ in $\sigma \ge 1 - \frac{c_0}{\log Q}$. Moreover, by Page's effective theorem~\cite{Page1935} (cf.~\cite[eq.~(11)]{BKW2000}), if such an exceptional character exists,
+\begin{equation}\label{eq:page}
+  \tilde{r}^{-1/2} (\log \tilde{r})^{-2} \ll 1 - \tilde{\beta} \le \frac{c_0}{\log Q}.
+\end{equation}
+
+We now choose $\delta \in (0, 1/15)$ sufficiently small (effectively, depending only on $c_0$ and the absolute constants in~\cite[Sections~6--8]{MV1975}) so that:
+\begin{enumerate}[label=(\alph*)]
+  \item Montgomery--Vaughan's major-arc lower bound without an exceptional zero holds at parameter $P' = X^{3\delta}$ with zero-free constant $c_1 := c_0/2$, giving $r(N; \fM(P')) \ge \frac{1}{4} X$ pointwise for every even $N \in (X/2, X]$;
+  \item Montgomery--Vaughan's pointwise major-arc formula with an exceptional character~\cite[eqs.~(6.17), (7.1), (8.5)]{MV1975} (recorded verbatim in~\cite[eqs.~(12)--(16)]{BKW2000}) holds at parameter $P = X^{6\delta}$ with zero-free constant $c_0$ and satisfies $4 c_0 c_2 e^{-c_3/\delta} \le \frac{1}{50}$.
+\end{enumerate}
+
+\begin{lemma}[Pointwise Major-Arc Lower Bound Outside at Most One Odd Modulus]\label{lem:pswitch}
+For every sufficiently large $X = 2^k$, there exist a choice $P_0 \in \{X^{3\delta}, X^{6\delta}\}$ and an odd squarefree integer $m \ge 1$ such that:
+\begin{enumerate}[label=(\arabic*)]
+  \item Either $m = 0$ (no modulus excluded), or $c_5 \frac{(\log X)^2}{(\log\log X)^4} \le m \le X^{3\delta}$ for an effective constant $c_5 > 0$;
+  \item Every even integer $N \in (X/2, X]$ not divisible by $m$ (all even $N \in (X/2, X]$ when $m = 0$) satisfies
+  \[
+    r(N; \fM(P_0)) \ge \frac{1}{4} X.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Apply the Landau--Page theorem at $Q = P = X^{6\delta}$ with constant $c_0$.
+
+\smallskip\noindent\textbf{Case 1:} Either no primitive character of modulus $\le X^{6\delta}$ has a zero $\ge 1 - \frac{c_0}{\log(X^{6\delta})}$, or the unique such character $\tilde{\chi} \pmod{\tilde{r}}$ satisfies $\tilde{r} > X^{3\delta}$.
+Set $P_0 := P' = X^{3\delta}$ and $m := 0$. Because
+\[
+  1 - \frac{c_0}{\log(X^{6\delta})} = 1 - \frac{c_0/2}{\log(X^{3\delta})} = 1 - \frac{c_1}{\log P'},
+\]
+no primitive character of modulus $q \le P'$ violates the zero-free region $1 - c_1/\log P'$. By choice~(a) of $\delta$ (Montgomery--Vaughan~\cite[Section~8]{MV1975}, \cite[eq.~(12)]{BKW2000}), $r(N; \fM(P_0)) \ge \frac{1}{4} X$ holds pointwise for every even $N \in (X/2, X]$.
+
+\smallskip\noindent\textbf{Case 2:} The unique exceptional character $\tilde{\chi} \pmod{\tilde{r}}$ exists and satisfies $\tilde{r} \le X^{3\delta}$.
+Set $P_0 := P = X^{6\delta}$ and define the odd squarefree modulus
+\[
+  m := \prod_{\substack{p \mid \tilde{r} \\ p \ge 5}} p.
+\]
+Since $\tilde{\chi}$ is a real primitive character, $\tilde{r}$ is the absolute value of a fundamental discriminant, so $\tilde{r} = 2^v u$ with $v \in \{0, 2, 3\}$ and $u$ odd squarefree. Thus $\tilde{r} \mid 24 m$, giving $m \ge \tilde{r}/24$. By Page's effective bound~\eqref{eq:page} at $Q = X^{6\delta}$, $m \ge c_5 (\log X)^2 / (\log\log X)^4 \to \infty$ (and $m \le \tilde{r} \le X^{3\delta}$).
+
+Now take any even $N \in (X/2, X]$ with $m \nmid N$:
+\begin{itemize}
+  \item If $\gcd(N, \tilde{r}) = 1$, then~\cite[Section~8]{MV1975} (see~\cite[p.~6]{BKW2000}) directly gives $r(N; \fM(P)) \ge \frac{1}{4} X$.
+  \item If $\gcd(N, \tilde{r}) > 1$, then $\tilde{\chi}(N) = 0$ and~\cite[eqs.~(13)--(16)]{BKW2000} hold pointwise:
+  \[
+    \lvert r(N; \fM(P)) - N\fS(N) - \tilde{I}(N)\tilde{\fS}(N) \rvert \le c_2 (T_1 + T_2),
+  \]
+  where $T_1 = X^{1+\delta} P^{-1} \gcd(N, \tilde{r})$, $T_2 = \frac{N}{\varphi(N)}(1-\tilde{\beta}) X e^{-c_3/\delta} \log P$, $\fS(N) \ge \frac{N/2}{\varphi(N)} \ge 1$, $\lvert \tilde{I}(N)\rvert \le N$, and
+  \[
+    \lvert \tilde{\fS}(N) \rvert \le \fS(N) \prod_{\substack{p \mid \tilde{r} \\ p \nmid 3N}} (p - 2)^{-1}.
+  \]
+  Because $\tilde{r} \le X^{3\delta}$ and $P = X^{6\delta}$, we get the automatic cancellation
+  \[
+    T_1 \le X^{1+\delta} X^{-6\delta} X^{3\delta} = X^{1-2\delta} = o(X),
+  \]
+  independent of $N$. Using $(1-\tilde{\beta})\log P \le c_0$, $\frac{N}{\varphi(N)} \le 2\fS(N)$, $X < 2N$, and choice~(b) of $\delta$, we have $c_2 T_2 \le 2 c_0 c_2 e^{-c_3/\delta} \fS(N) X \le 4 c_0 c_2 e^{-c_3/\delta} N \fS(N) \le \frac{1}{50} N \fS(N)$. Finally, because $m \nmid N$, there exists at least one prime $p \ge 5$ dividing $\tilde{r}$ with $p \nmid N$ (hence $p \nmid 3N$), so $\lvert \tilde{I}(N)\tilde{\fS}(N)\rvert \le \frac{1}{3} N \fS(N)$. Therefore, for all sufficiently large $X$,
+  \[
+    r(N; \fM(P)) \ge N \fS(N)\!\left(1 - \frac{1}{3} - \frac{1}{50} - \frac{1}{10}\right) \ge \frac{1}{2} N \fS(N) \ge \frac{1}{4} X. \qedhere
+  \]
+\end{itemize}
+\end{proof}
+
+\section{Discrete-Log Modular Equidistribution via Katz (1989)}
+
+\begin{lemma}[Katz Discrete-Log Modular Equidistribution]\label{lem:katz-equidist}
+Let $\F_{q^s}/\F_q$ be a finite-field extension of degree $s \ge 2$, $\theta \in \F_{q^s}$ with $\F_q[\theta] = \F_{q^s}$, $g$ a generator of $\F_{q^s}^\times$ of order $Q = q^s - 1$, and $d_a \in \{1, \dots, Q\}$ the discrete logarithm $g^{d_a} = \theta + a$ ($a \in \F_q$). Then for every integer $m \ge 2$ and every residue class $c \pmod m$,
+\[
+  \left\lvert \#\{a \in \F_q : d_a \equiv c \pmod m\} - \frac{q}{m} \right\rvert
+  \le \frac{q(1 + \log m)}{Q} + (3 + \log Q)(s - 1)\sqrt{q}.
+\]
+\end{lemma}
+
+\begin{proof}
+Expanding the modular indicator $\ind_{d \equiv c \pmod m} = \frac{1}{m} \sum_{j=0}^{m-1} e(-jc/m) e(jd/m)$ yields
+\[
+  \#\{a \in \F_q : d_a \equiv c \pmod m\} - \frac{q}{m}
+  = \frac{1}{m} \sum_{j=1}^{m-1} e\!\left(-\frac{jc}{m}\right) \sum_{a \in \F_q} e\!\left(\frac{j d_a}{m}\right).
+\]
+Fix $1 \le j \le m - 1$ and expand $f_j(d) := e(jd/m)$ on $\{1, \dots, Q\}$ in the discrete Fourier basis of $\Z/Q\Z$:
+\[
+  f_j(d) = \sum_{h=0}^{Q-1} \widehat{f}_j(h)\, e\!\left(\frac{h d}{Q}\right),
+  \qquad
+  \widehat{f}_j(h) = \frac{1}{Q} \sum_{r=1}^Q e\!\left(r\left(\frac{j}{m} - \frac{h}{Q}\right)\right).
+\]
+For $h = 0$, the geometric-sum bound $\lvert \sum_{r=1}^Q e(r\alpha) \rvert \le \frac{1}{2\|\alpha\|}$ (valid for $\alpha \notin \Z$ via $\sin(\pi x) \ge 2x$ on $[0, 1/2]$) gives
+\[
+  \frac{1}{m} \sum_{j=1}^{m-1} q \lvert \widehat{f}_j(0) \rvert
+  \le \frac{q}{m Q} \sum_{j=1}^{m-1} \frac{1}{2\|j/m\|}
+  \le \frac{q}{Q} \sum_{r=1}^{\lfloor m/2 \rfloor} \frac{1}{r}
+  \le \frac{q(1 + \log m)}{Q}.
+\]
+For every $1 \le h \le Q - 1$, $\chi_h(g^d) := e(hd/Q)$ is a nontrivial multiplicative character of $\F_{q^s}^\times$ (even if $\chi_h|_{\F_q^\times} = 1$). By Katz~\cite[Theorem~1]{Katz1989},
+\[
+  \left\lvert \sum_{a \in \F_q} e\!\left(\frac{h d_a}{Q}\right) \right\rvert
+  = \left\lvert \sum_{a \in \F_q} \chi_h(\theta + a) \right\rvert
+  \le (s - 1)\sqrt{q}.
+\]
+Finally, we bound $\sum_{h=1}^{Q-1} \lvert \widehat{f}_j(h) \rvert$. If $m \mid Q j$, then $\widehat{f}_j(h^*) = 1$ at the unique $h^* \equiv jQ/m \pmod Q$ and $0$ elsewhere, giving $\ell^1$ norm $1 \le 3 + \log Q$. Otherwise, the points $\frac{j}{m} - \frac{h}{Q} \pmod 1$ are spaced by exact step $1/Q$; bounding the two closest points trivially by $1$ and pairing the remaining distances $\ge r/Q$ ($1 \le r \le \lfloor Q/2 \rfloor$) yields
+\[
+  \sum_{h=1}^{Q-1} \lvert \widehat{f}_j(h) \rvert
+  \le 2 + \sum_{r=1}^{\lfloor Q/2 \rfloor} \frac{1}{r}
+  \le 3 + \log Q.
+\]
+Combining the $h = 0$ and $h \ge 1$ bounds and averaging over $1 \le j \le m - 1$ completes the proof.
+\end{proof}
+
+\section{Proof of Theorems~\ref{thm:main} and~\ref{thm:grh}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $L = k \log 2 = \log(2^k)$. Because $s_k = \lfloor \frac{\delta L}{3 \log L} \rfloor = \frac{\delta L}{3\log L} - O(1)$, we have
+\[
+  \frac{L}{s_k} = \frac{3}{\delta}\log L + O\!\left(\frac{(\log L)^2}{L}\right) = \frac{3}{\delta}\log L + o(1),
+\]
+so $q_k \asymp (2^k/4)^{1/s_k} \asymp L^{3/\delta} \asymp k^{3/\delta}$ and $Q_k = q_k^{s_k} - 1 \ge 2^{-s_k}(2^k/4) - 1 \ge (2^k)^{0.99}$ for large $k$. Summing over $k_0 \le k \le K$ ($2^{K-1} < X \le 2^K$) gives $\lvert \cE \cap [1, X] \rvert \asymp K^{1 + 3/\delta} \asymp (\log X)^{1 + 3/\delta}$, proving~(1).
+
+For~(2), apply Lemma~\ref{lem:pswitch} to each dyadic block $\cE_k \subset (2^{k-1}, 2^k)$. Every non-Goldbach element $N \in \cE_k$ lies either in the minor-arc exceptional set $\cZ_k$ of Lemma~\ref{lem:holder} or (in Case~2 of Lemma~\ref{lem:pswitch}) satisfies $m \mid N$. Since $m$ is odd, $m \mid (2^{k-1} + 2 d_a) \iff d_a \equiv c_k \pmod m$ for a unique residue $c_k \pmod m$. By Lemmas~\ref{lem:holder} and~\ref{lem:katz-equidist},
+\begin{align*}
+  \frac{\#\{N \in \cE_k : N \neq p_1 + p_2\}}{q_k}
+  &\le \frac{Z_k}{q_k} + \frac{1}{m} + \frac{1 + \log m}{Q_k} + \frac{(3 + \log Q_k)(s_k - 1)}{\sqrt{q_k}} \\
+  &\ll \frac{1}{L^3 \log L} + \frac{(\log L)^4}{L^2} + \frac{L}{(2^k)^{0.99}} + \frac{L^2}{\log L} \cdot L^{-\frac{3}{2\delta}}.
+\end{align*}
+Since $\delta < 1/15$, we have $\frac{3}{2\delta} > 22.5$, so the Katz term is $\ll L^{-20}$. Hence every block $\cE_k$ has exception fraction $\ll (\log k)^4 / k^2$. Summing $q_k (\log k)^4 / k^2 \asymp k^{3/\delta - 2}(\log k)^4$ over $k_0 \le k \le K$ (and noting that exceptions in $\cE_K \cap (2^{K-1}, X]$ are bounded by all exceptions in $\cE_K$) yields total exceptions $\ll K^{3/\delta - 1}(\log K)^4$, and dividing by $\lvert \cE \cap [1, X] \rvert \asymp K^{1 + 3/\delta}$ gives $\ll (\log\log X)^4 / (\log X)^2 \to 0$.
+\end{proof}
+
+\begin{proof}[Proof Sketch of Theorem~\ref{thm:grh}]
+Under GRH there is no exceptional zero, so Lemma~\ref{lem:pswitch} holds with $m = 0$ on major arcs $\fM(Q)$ with $Q = X^{1/3 - \eps'}$ (since $\int_{\fM(Q)} \lvert S_{\mathrm{err}} \rvert^2 \ll Q^3 (\log X)^4 = o(X)$ pointwise for every $N$). Vaughan's bound on $\fm(Q)$ gives $\sup_{\fm(Q)} \lvert S \rvert \ll X^{5/6 + \eps'/2}(\log X)^4$, i.e.\ $\Delta = \frac{1}{6} - \eps'$. Plugging $\Delta$ into Lemma~\ref{lem:holder} gives $Z/q_k \ll s L^2 \exp(-\frac{(1/3-2\eps')L}{s})$, which vanishes for $s_k = \lfloor \frac{L}{(9+\eps)\log L} \rfloor$, giving $q_k \asymp L^{9+\eps}$ and global density $\sum_{k \le K} q_k \asymp (\log X)^{10+\eps}$ (and $(\log X)^{8.2+\eps}$ with Gallagher + MPR).
+
+For~(2), $F_{n+1}/F_n$ has bounded partial quotients, so distinct pairs $(h, \ell) \in [1, H]^2$ give distinct products $2(F_n + h)(F_{n+1} + \ell)$ whenever $H^3 < F_n/\sqrt{5}$. Writing $E(\alpha) = \sum_{h,\ell=1}^H e(2(F_n+h)(F_{n+1}+\ell)\alpha)$ and applying Dirichlet's theorem at scale $Q_1 = H^{3/2}$ splits $\fm_{\mathrm{gen}}$ into rational approximations with small $q$ (controlled by the step size $2(F_n+h)$) and large $q$ (controlled by geometric-sum cancellation in $\ell$ plus Selberg--Gallagher wide-skirt $L^2$ mass), giving $\int_{\fm} \lvert S\rvert^2 \lvert E\rvert = o(H^2 X)$. Selberg's pointwise upper bound $R(N) \le (C_{\mathrm{sieve}} + o(1))\fS(N) N$ ($C_{\mathrm{sieve}} = 3.3907$, Lichtman) then forces at least $1/3.3907 \approx 29.5\%$ of $\mathcal{B}_n$ to have $R(N) > 0$.
+\end{proof}
+
+\section{Riesz-Product Obstruction for Mixed-Base Lacunary Sums}
+
+\begin{proof}[Proof of Theorem~\ref{thm:riesz}]
+Set $D := \lfloor (2H)^{-1} \rfloor - 1$ and majorize $\ind_{[-H, H]}(t)$ by the scaled Fej\'er kernel $\Phi_H(t) := \frac{\pi^2}{4(D+1)} K_D(t) \ge \ind_{[-H, H]}(t)$, whose zeroth Fourier coefficient is $\widehat{\Phi}_H(0) = \frac{\pi^2}{4(D+1)} \le 5H$. Then
+\[
+  M(\alpha) := \sum_{q \le Q} \sum_{\substack{1 \le a \le q \\ (a,q)=1}} \Phi_H\!\left(\alpha - \frac{a}{q}\right)
+\]
+satisfies $M(\alpha) \ge \ind_{\fM_{\mathrm{wide}}(Q, H)}(\alpha)$, $\deg M \le D$, and $\widehat{M}(0) \le 5 Q^2 H$.
+
+Choose $j_0$ minimal with $\frac{1}{2} B^{2 j_0} > D$ and $J := \lfloor \frac{\log X}{2\log B} \rfloor - 1$. In each geometric shell $S_j := [B^{2j}, B^{2j+1}]$ ($j_0 \le j \le J$), assign shell $j$ to base $b_{j \bmod r}$ and pick one power $n_j = b_{j \bmod r}^{a_j} \in S_j$ (which exists since $S_j$ has multiplicative width $B \ge b_i$). Then $n_{j+1}/n_j \ge B \ge 3$, so all signed sums $\sum_{j=j_0}^J \eps_j n_j$ ($\eps_j \in \{-1, 0, 1\}$) are unique and every nonzero frequency has $\lvert n \rvert \ge n_{j_0} - \sum_{j < j_0} \cdots \ge \frac{1}{2} B^{2 j_0} > D$.
+
+Define the non-negative Riesz-product probability density
+\[
+  P(\alpha) := \prod_{j=j_0}^J \bigl(1 + \cos(2\pi n_j \alpha)\bigr) \ge 0.
+\]
+Then $\widehat{P}(0) = 1$, $\widehat{P}(m) \ge 0$ for all $m \in \Z$, $\widehat{P}(m) = 0$ for all $1 \le \lvert m \rvert \le D$, and $\widehat{P}(-(n_{j_1} + \cdots + n_{j_r})) = 2^{-r}$ for every $r$-tuple of distinct shells with $j_i \equiv i \pmod r$. Orthogonality gives $\int_{\fM_{\mathrm{wide}}} P \le \int_0^1 P M = \widehat{M}(0) \le 5 Q^2 H$. Because all Fourier coefficients of $P$ are non-negative,
+\[
+  \int_0^1 P(\alpha) \prod_{i=1}^r T_{b_i}(\alpha)\, d\alpha
+  = \sum_{a_1, \dots, a_r} \widehat{P}\!\left(-\sum_{i=1}^r b_i^{a_i}\right)
+  \ge 2^{-r} \prod_{i=1}^r M_i,
+\]
+where $M_i = \frac{J - j_0}{r} + O(1) = \frac{\log b_i}{2 r \log B} K_i - O(\log(1/H))$. Subtracting $\lvert \int_{\fM_{\mathrm{wide}}} P \prod T_{b_i} \rvert \le 5 Q^2 H \prod K_i = o(\prod K_i)$ yields the claimed lower bound on $\fm_{\mathrm{gen}}(Q, H)$.
+\end{proof}
+
+\section{Lean~4 Formalization and Explicit Analytic Interfaces}
+
+The Lean~4 (\texttt{v4.36.0}) development in \texttt{lean/GoldbachPolylog/} verifies the algebraic, combinatorial, exponent-reduction, $P$-switch, Siegel-filter, and Katz-equidistribution bridge with zero \texttt{sorry}, zero custom axioms, and standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} only.
+
+To keep the formalization boundary transparent, the module \texttt{GoldbachPolylog/Challenge.lean} collects statement-only \texttt{Prop} declarations for both:
+\begin{enumerate}[label=(\arabic*)]
+  \item Every kernel-verified theorem proved in \texttt{PolylogBoseChowla.lean} (including the finite-field Bose--Chowla theorem over arbitrary extensions $E/F$, the exact $s! \, Z^s$ $2s$-th moment bound, the H\"older exceptional-set reduction, the polylogarithmic exponential collapse, the Landau--Page $P$-switch and $T_1$ cancellation, the single-modulus Siegel lower bound, the harmonic-sum $\ell^1$ lemma, the Katz-to-equidistribution bridge, and the top-level block exception theorem \texttt{polylog\_block\_exception\_assembly}).
+  \item The explicit classical analytic interfaces (lemma gaps) not yet formalized in Lean~4:
+  \begin{itemize}
+    \item \emph{Gap 1 (Vaughan 1977 and Parseval/H\"older)}: linking the kernel-verified $2s$-th moment cardinality bound $M_{2s}(\cZ) \le s! \, Z^s$ to the circle-method minor-arc inequality $\frac{1}{4} X Z \le 2 L X^{1 + \frac{1}{2s} - \frac{\delta}{s}} \sqrt{s}\, Z^{1/2}$.
+    \item \emph{Gap 2 (Montgomery--Vaughan 1975, Sections~6--8; BKW 2000, eqs.~(12)--(16))}: the pointwise major-arc lower bound in the no-exceptional-zero case ($P' = X^{3\delta}$) and the pointwise exceptional-zero asymptotic at $P = X^{6\delta}$.
+    \item \emph{Gap 3 (Page 1935 effective lower bound)}: $\tilde{r}^{-1/2}(\log \tilde{r})^{-2} \ll 1 - \tilde{\beta}$ forcing $m \gg (\log X)^2 / (\log\log X)^4$.
+    \item \emph{Gap 4 (Katz 1989, Theorem~1 and finite DFT $\ell^1$ expansion)}: the character-sum bound $\lvert \sum_{a \in \F_q} \chi_h(\theta + a) \rvert \le (s - 1)\sqrt{q}$ and the geometric-sum DFT estimate on $\Z/Q\Z$.
+  \end{itemize}
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{BHP1997}
+R.~C.~Baker, G.~Harman, and J.~Pintz,
+\emph{The exceptional set for Goldbach's problem in short intervals},
+in Sieve Methods, Exponential Sums, and Their Applications in Number Theory (Cardiff, 1995),
+LMS Lecture Note Ser.\ \textbf{237}, Cambridge Univ.\ Press, 1997, pp.~1--54.
+
+\bibitem{BC1962}
+R.~C.~Bose and S.~Chowla,
+\emph{Theorems in the additive theory of numbers},
+Comment.\ Math.\ Helv.\ \textbf{37} (1962/63), 141--147.
+
+\bibitem{BKW2000}
+J.~Br\"udern, K.~Kawada, and T.~D.~Wooley,
+\emph{Additive representation in thin sequences, II: The binary Goldbach problem},
+Mathematika \textbf{47} (2000), 117--125.
+
+\bibitem{BP1998}
+J.~Br\"udern and A.~Perelli,
+\emph{Goldbach numbers in sparse sequences},
+Ann.\ Inst.\ Fourier (Grenoble) \textbf{48} (1998), 353--378.
+
+\bibitem{Grimmelt2019}
+L.~Grimmelt,
+\emph{The exceptional set in Goldbach's problem in short intervals},
+arXiv:1908.08469 (2019).
+
+\bibitem{Katz1989}
+N.~M.~Katz,
+\emph{An estimate for character sums},
+J.\ Amer.\ Math.\ Soc.\ \textbf{2} (1989), no.~2, 197--200.
+
+\bibitem{MV1975}
+H.~L.~Montgomery and R.~C.~Vaughan,
+\emph{The exceptional set in Goldbach's problem},
+Acta Arith.\ \textbf{27} (1975), 353--370.
+
+\bibitem{Page1935}
+A.~Page,
+\emph{On the number of primes in an arithmetic progression},
+Proc.\ London Math.\ Soc.\ (2) \textbf{39} (1935), 116--141.
+
+\bibitem{Per1996}
+A.~Perelli,
+\emph{Goldbach numbers represented by polynomials},
+Rev.\ Mat.\ Iberoam.\ \textbf{12} (1996), 477--490.
+
+\bibitem{Vaughan1977}
+R.~C.~Vaughan,
+\emph{Sommes trigonom\'etriques sur les nombres premiers},
+C.\ R.\ Acad.\ Sci.\ Paris S\'er.\ A--B \textbf{285} (1977), A981--A983.
+
+\end{thebibliography}
+
+\end{document}
