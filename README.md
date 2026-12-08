@@ -1,4 +1,4 @@
-# Unconditional 100% Binary Goldbach on an Explicit Polylogarithmic Sequence
+# GRH-Free ZFC & Low-Exponent Polylogarithmic 100% Binary Goldbach via Finite-Field Bose–Chowla $B_s$-Sets
 
 This repository contains the manuscript, standalone Lean 4 (`v4.36.0`) formalization, and reproducible Python verification suite for:
 
@@ -6,11 +6,13 @@ This repository contains the manuscript, standalone Lean 4 (`v4.36.0`) formaliza
 >
 > ([`paper/main.pdf`](paper/main.pdf) · [`paper/main.tex`](paper/main.tex))
 
+*Post-GRH positioning (`grh-lean`, Nov 20, 2026):* With Dirichlet GRH formally proved in Lean 4, polylogarithmic $100\%$-Goldbach already holds unconditionally on clustered short intervals (Kaczorowski–Perelli–Pintz 1993/1995, $(\log X)^{7+\varepsilon}$) and on large-step arithmetic progressions (`goldbach-frontier` `Main8.lean`, Dec 2026, $(\log X)^{2B+2}$). This package establishes (1) a **GRH-free effective ZFC** proof lowering the GRH-free threshold from Brüdern–Perelli's $\exp((\log X)^{2/3+\varepsilon})$ (1998) to $(\log X)^C$, (2) **explicit low polylogarithmic exponents** $(\log X)^{8.2+\varepsilon}$ ($100\%$) on minimal-energy non-linear $B_{s_k}$-sets and $(\log X)^{5+2\varepsilon}$ ($\ge 29.5\%$) on $100\%$-composite Fibonacci product boxes under GRH, and (3) a **Riesz-product minor-arc obstruction** explaining why predetermined mixed-base lacunary targets remain open; see [Origin, Post-GRH Baseline & Comparison Table](#origin-post-grh-baseline--comparison-table).
+
 ---
 
 ## Main Results
 
-### Theorem 1 (Unconditional Effective Polylogarithmic 100%-Goldbach)
+### Theorem 1 (GRH-Free Effective ZFC Polylogarithmic 100%-Goldbach)
 
 Let $\delta > 0$ be an effective absolute Montgomery–Vaughan constant ($6\delta < 2/5$). For each $k \ge k_0(\delta)$ ($X = 2^k$), set:
 
@@ -27,7 +29,7 @@ Then **unconditionally and effectively in ZFC** (without GRH, QRH, or Siegel's i
 2. **100% (almost all) Strong Goldbach (`1+1`), with both primes $> X^{3\delta}$:**
    $$\frac{\#\{N \in \mathcal{E} \cap [1, X] : N \neq p_1 + p_2\}}{|\mathcal{E} \cap [1, X]|} \ll_\delta \frac{(\log\log X)^4}{(\log X)^2} \longrightarrow 0.$$
 
-This improves exponentially upon the classical unconditional sparsity record $\exp((\log X)^{2/3 + \varepsilon})$ of Brüdern–Perelli (1998, *Ann. Inst. Fourier* 48, 353–378). Optimizing Vaughan's exponent $\Delta = \frac{3}{2}\delta - \eta$ sharpens the unconditional counting exponent from $1 + 3/\delta$ to $1 + \frac{1+\varepsilon}{\delta}$. Even without Katz (1989), elementary $B_s$-pigeonhole already breaks the $2/3$ barrier down to $\exp(C\sqrt{\log X \cdot \log\log X})$.
+This improves exponentially upon the classical GRH-free ZFC sparsity record $\exp((\log X)^{2/3 + \varepsilon})$ of Brüdern–Perelli (1998, *Ann. Inst. Fourier* 48, 353–378). Optimizing Vaughan's exponent $\Delta = \frac{3}{2}\delta - \eta$ sharpens the GRH-free counting exponent from $1 + 3/\delta$ to $1 + \frac{1+\varepsilon}{\delta}$. Even without Katz (1989), elementary $B_s$-pigeonhole already breaks the GRH-free $2/3$ barrier down to $\exp(C\sqrt{\log X \cdot \log\log X})$.
 
 ### Theorem 2 (Explicit Polylogarithmic Density and Composite Box — Conditional on Dirichlet GRH, Formally Verified in `grh-lean`)
 
@@ -97,16 +99,25 @@ The following classical published analytic estimates are cited in `paper/main.te
 
 ---
 
-## Comparison with Existing Sparse-Goldbach Results & Challenge Suites
+## Origin, Post-GRH Baseline & Comparison Table
 
-| Reference / Suite | Assumptions | Sparsity $|\mathcal{E} \cap [1, X]|$ | Coverage | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| Perelli (1996); BKW (2000) | Unconditional (ZFC) | $X^{1/d}$ (fixed $d$) | 100% | Polynomials $2\Phi(n)$ |
-| Brüdern–Perelli (1998) | Unconditional (ZFC) | $\exp((\log X)^{2/3+\varepsilon})$ | 100% | Previous 28-year ZFC record |
-| Grimmelt (2019) | Unconditional (ZFC) | $X^{7/120+\varepsilon}$ | 100% | Short intervals |
-| `goldbach-frontier` (`Challenge.lean`, Nov 2026) | Imports Lean GRH (`grh-lean`) | $X^{1/k}$ (fixed $k$) / $(\log X)^2$ clustered | 100% (fixed $k$) / positive prop. (short window) | `small_energy_twenty_nine_225ths` fixes $k$ before $X_0$; no GRH-free polylog result |
-| **This paper (Theorem 1)** | **Unconditional & effective (ZFC)** | **$(\log X)^{1 + 3/\delta}$** | **100%** | **Prime-free $\mathbb{F}_{2^{rs}}/\mathbb{F}_{2^r}$, globally spread** |
-| **This paper (Theorem 2)** | **Conditional on Dirichlet GRH (formally verified in `grh-lean`)** | **$(\log X)^{10+\varepsilon}$ / $(\log X)^{8.2+\varepsilon}$** | **100%** | Explicit polylog exponent; plus $(\log X)^{5+2\varepsilon}$ composite box (gap $\asymp X^{1/2}/H$, $\ge 29.5\%$) |
+> **Post-GRH Epistemic Baseline (`grh-lean`, Nov 20, 2026):** Because Dirichlet GRH is now a formally verified theorem in Lean 4 ([`lsernau/grh-lean`](https://github.com/lsernau/grh-lean)), every GRH-conditional theorem in the analytic literature is automatically unconditional. In particular, under proved GRH, **polylogarithmic $100\%$-Goldbach sequences already exist unconditionally** both for *clustered short intervals* via Kaczorowski–Perelli–Pintz (1993 / Corrigendum 1995, size $(\log X)^{7+\varepsilon}$) and for *globally dispersed large-step arithmetic progressions* via moving-window prime variance (`goldbach-frontier`, `Main8.lean`, Dec 2026, size $(\log X)^{2B+2}$).
+>
+> Consequently, on the post-GRH baseline, the distinct contributions of this repository are:
+> 1. **GRH-Free (Classical ZFC) Proof-Theoretic Reduction (Theorem 1):** Eliminates the GRH dependency entirely, lowering the **GRH-free** $100\%$-Goldbach sparsity threshold from Brüdern–Perelli's 28-year record $\exp((\log X)^{2/3+\varepsilon})$ (1998) down to polylogarithmic $(\log X)^{1+3/\delta}$ (sharpened to $(\log X)^{1+(1+\varepsilon)/\delta}$).
+> 2. **Explicit Small Polylogarithmic Exponents on Non-Linear / Minimal-Energy Sets under GRH (Theorem 2):** Achieves explicit low exponents $(\log X)^{10+\varepsilon}$ / $(\log X)^{8.2+\varepsilon}$ ($100\%$-Goldbach) on globally spread, non-linear $B_{s_k}$-sets of minimal $2s_k$-th additive energy $E_{s_k}(\mathcal{Z}) \le s_k! |\mathcal{Z}|^{s_k}$ (in contrast to arithmetic progressions or short intervals, which have maximal additive energy $E_2 \asymp H^3$), plus $(\log X)^{5+2\varepsilon}$ ($\ge 29.5\%$-Goldbach) on the $100\%$-composite Fibonacci product box (minimum gap $\asymp X^{1/2}/H$).
+> 3. **Why Natural Digital / Lacunary Sequences Remain Harder (Theorem 3):** Proves an unconditional Riesz-product lower bound showing that mixed-base lacunary targets $2^{a_1} + 3^{a_2} + \cdots + p_r^{a_r}$ suffer **zero** circle-method minor-arc $L^\infty$ saving even outside power-saving major arcs—explaining why tailored algebraic/progression sequences admit polylogarithmic Goldbach theorems while predetermined digital targets ($m$-bit numbers, $\{2^k\}$, single-$N$ `1+1`) remain open.
+
+| Reference / Suite | Proof Dependency | Counting Function $|\mathcal{E} \cap [1, X]|$ | Coverage | Spacing & Additive Structure | Exact Status on Post-GRH Baseline |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Perelli (1996); BKW (2000)** | **GRH-free ZFC** | $X^{1/d}$ (fixed $d$) | $100\%$ | Polynomial values $2\Phi(n)$, gap $\asymp X^{1-1/d}$ | Classical polynomial baseline; Vinogradov constant $\exp(c s d \log d)$ blocks growing degree |
+| **Brüdern–Perelli (1998)** (*Ann. Inst. Fourier* 48) | **GRH-free ZFC** | $\exp((\log X)^{2/3+\varepsilon})$ | $100\%$ | Smooth sequence $\lfloor \exp((\log n)^\gamma)\rfloor$ ($1 < \gamma < 3/2$), dispersed | **Previous 28-year GRH-free ZFC record** (Thm 2 exp-sum bound formalized on `palomar-registry.org`) |
+| **Languasco–Perelli (1994)** / `ShortIntervals.lean` | **Uses GRH** (now unconditional via `grh-lean`) | $(\log X)^3$ (dyadic union of $(2^k, 2^k + C k^2]$) | Positive prop. ($\ge c$) | **Clustered** in windows of width $O(\log^2 X)$, min gap $2$, max energy $E_2 \asymp H^3$ | Gives $(\log X)^3$ positive-density sequence if short-interval clustering is allowed |
+| **Kaczorowski–Perelli–Pintz (1993; Corrigendum 1995)** | **Uses GRH** (now unconditional via `grh-lean`) | $(\log X)^{7+\varepsilon}$ (dyadic union of $(2^k, 2^k + k^{6+\varepsilon}]$) | **$100\%$** | **Clustered** in windows of width $(\log X)^{6+\varepsilon}$ ($E(x,H) \ll \sqrt{H}\log^3 x$), min gap $2$ | **Already gives unconditional clustered polylog $100\%$-Goldbach** once GRH is proved |
+| **`goldbach-frontier` (`DoubleSieve` & `Main8.lean`, Dec 2026)** | **Imports `grh-lean`** (100% Lean-checked, 0 lemma gaps) | $X^{(29/225+\varepsilon)/k}$ (fixed-$k$ $B_k$) **and** $(\log X)^{2B+2}$ (large-step AP) | **$100\%$** | Uniform-in-step $d$ progression bound $\le C\sqrt{H}(\log 2X)^B$; choosing $d_k \asymp 2^k / k^{2B+1}$ gives **min gap $\asymp X/(\log X)^{2B+1}$** (linear AP, max energy $E_2 \asymp H^3$, unoptimized $2B+2 \ge 30$) | **Already gives unconditional, maximally dispersed polylog $100\%$-Goldbach on large-step APs** (end-to-end kernel-checked) |
+| **This repo — Theorem 1** | **GRH-free & effective ZFC** (no `grh-lean`, no Siegel) | **$(\log X)^{1 + 3/\delta}$** (sharpened: $(\log X)^{1 + (1+\varepsilon)/\delta}$) | **$100\%$** | Prime-free $\mathbb{F}_{2^{rs}}/\mathbb{F}_{2^r}$ Bose–Chowla $B_{s_k}$-set, **minimal energy** $E_{s_k} \le s_k! Z^{s_k}$, globally spread | **Breaks the 28-year GRH-free ZFC barrier** $\exp((\log X)^{2/3+\varepsilon}) \to (\log X)^C$ (4 classical analytic inputs in `Challenge.lean`) |
+| **This repo — Theorem 2** | **Uses Dirichlet GRH** (`dirichlet_grh` / `grh-lean`) | **$(\log X)^{10+\varepsilon}$ / $(\log X)^{8.2+\varepsilon}$** (and **$(\log X)^{5+2\varepsilon}$** box) | **$100\%$** ($\ge 29.5\%$ on box) | Non-linear $B_{s_k}$-set ($(\log X)^{8.2+\varepsilon}$, globally spread) & $100\%$-composite Fibonacci product box (strict min gap $\asymp X^{1/2}/H$) | **Explicit small polylog exponents** on minimal-energy $B_s$ and multiplicative composite sets (1 GRH analytic input in `Challenge.lean`) |
+| **Open Frontier (Natural Digital Targets)** | Even with proved GRH (`grh-lean`) | $(\log X)^m$ ($m$-bit evens, $m \ge 2$) or $\log_2 X$ ($\{2^k\}$) | **Open** | Predetermined binary support (no finite-field or AP tailoring allowed) | **Theorem 3 Riesz-product wall** blocks circle-method minor-arc $L^\infty$ bounds; genuine gateway toward single-$N$ `1+1` |
 
 ---
 
